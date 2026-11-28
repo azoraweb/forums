@@ -12,8 +12,12 @@ const { handler, HttpError, noStore } = require("../lib/http");
 const { viewer, fetchMember, listAllMembers, profileOf } = require("../lib/auth");
 const { gate } = require("../lib/features");
 const F = require("../lib/forum");
+const showcase = require("../lib/showcase");
 
 module.exports = handler(async (req, res) => {
+  // /api/showcase (homepage feature cards) is rewritten here to stay within
+  // Vercel Hobby's 12-function limit. It isn't tied to the "team" switch.
+  if (req.query.__route === "showcase") return showcase.route(req, res);
   await gate(req, "team");
   switch (req.method) {
     case "GET":

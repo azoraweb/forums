@@ -90,6 +90,10 @@
     {
       "source": "/azora-features.js",
       "destination": "/api/features?script=1"
+    },
+    {
+      "source": "/api/showcase",
+      "destination": "/api/team?__route=showcase"
     }
   ]
 }
