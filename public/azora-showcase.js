@@ -261,7 +261,7 @@ a.azs-card:hover .azs-pillbtn svg { transform:translateX(3px); }
 
   /* -------------------------------------------------------------- state */
   var S = { data: null, admin: false, member: null, icons: Object.keys(P) };
-  var root, opts = {};
+  var roots = [], opts = {}; // one or more containers (e.g. Explore near the top, Coming soon further down)
 
   // Logged-out visitors clicking into the app go to log in first, then come back.
   function hrefFor(link) {
@@ -324,11 +324,12 @@ a.azs-card:hover .azs-pillbtn svg { transform:translateX(3px); }
       S.admin ? h("button", { class: "azs-btn sm azs-headedit", type: "button", text: "\u270e Edit heading", onclick: function () { headingEditor(kind); } }) : null,
     ]);
   }
-  function render() {
-    var d = S.data, only = opts.only;
+  function render() { roots.forEach(function (r, i) { renderInto(r, i === 0); }); }
+  function renderInto(root, first) {
+    var d = S.data, only = root.getAttribute("data-only") || "";
     clear(root);
     root.classList.toggle("azs-admin", S.admin);
-    if (S.admin) {
+    if (S.admin && first) {
       root.appendChild(h("div", { class: "azs-adminbar" }, [
         h("span", { text: "Admin: you're editing the homepage feature cards. Visitors see changes within about a minute." }),
         h("div", { class: "row" }, [
@@ -464,13 +465,15 @@ a.azs-card:hover .azs-pillbtn svg { transform:translateX(3px); }
 
   /* --------------------------------------------------------------- boot */
   async function boot() {
-    root = document.querySelector("[data-azora-showcase]");
-    if (!root || root.__azs) return;
-    root.__azs = true;
-    opts = { login: root.getAttribute("data-login") || "/log-in", only: root.getAttribute("data-only") || "" };
+    roots = [].slice.call(document.querySelectorAll("[data-azora-showcase]")).filter(function (r) { return !r.__azs; });
+    if (!roots.length) return;
+    opts = { login: roots[0].getAttribute("data-login") || "/log-in" };
     if (!document.getElementById("azs-css")) document.head.appendChild(h("style", { id: "azs-css", text: CSS }));
-    root.classList.add("azs");
-    clear(root).appendChild(h("div", { class: "azs-sec" }, h("div", { class: "azs-grid" }, [1, 2, 3, 4].map(function () { return h("div", { class: "azs-skel" }); }))));
+    roots.forEach(function (root) {
+      root.__azs = true;
+      root.classList.add("azs");
+      clear(root).appendChild(h("div", { class: "azs-sec" }, h("div", { class: "azs-grid" }, [1, 2, 3, 4].map(function () { return h("div", { class: "azs-skel" }); }))));
+    });
 
     var pub = api("/api/showcase").catch(function (e) { return { error: e }; });
     S.member = await currentMember();
@@ -479,7 +482,7 @@ a.azs-card:hover .azs-pillbtn svg { transform:translateX(3px); }
       try { await reload(); return; } catch (e) { S.admin = false; }
     }
     var d = await pub;
-    if (d.error) { clear(root); console.warn("[Azora] homepage features:", d.error.message); return; }
+    if (d.error) { roots.forEach(clear); console.warn("[Azora] homepage features:", d.error.message); return; }
     S.data = d; render();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
