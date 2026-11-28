@@ -211,3 +211,26 @@ Members can follow businesses from the directory cards and from business pages. 
 
 **Vercel function limit:** the free plan allows 12 functions, and this project uses exactly 12. The page-wide switch script was folded into `/api/features` to make room.
 
+
+
+---
+
+## Homepage feature cards ("Explore Azora" + "Coming soon")
+
+Admins edit the homepage's available-now and coming-soon cards right on the homepage.
+
+**Install:** in the homepage embed, replace the "Explore Azora" section and the "Coming soon" section with:
+```html
+<div data-azora-showcase></div>
+<script src="https://forums-orpin.vercel.app/azora-showcase.js" defer></script>
+```
+Optional on the `<div>`: `data-login="/log-in"` (where logged-out visitors go when a card links into `/app/…`), `data-only="live"` or `data-only="soon"` (show one section).
+
+**Editing (admins):** open the homepage while logged in as an admin.
+- **+ Available feature / + Coming soon** adds a card: icon, title, description, button text + link, optional badge (New, Beta…), optional full-width banner layout.
+- Every card gets ← → (reorder), ✎ (edit), ◌ (hide/show). Remove is in the edit window.
+- **Launching a feature:** edit its coming-soon card, switch the section to *Available now*, and give it a link.
+- **✎ Edit heading** changes each section's label, heading and text.
+- Visitors see changes within about a minute (the public list is cached for 30 seconds).
+
+The cards start out as what the homepage showed before (`STARTER_SHOWCASE` in `config.js`, used once). API: `/api/showcase`; only admins can change anything.

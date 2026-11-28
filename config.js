@@ -106,6 +106,30 @@ module.exports = {
   // Every feature also covers any Webflow element with the custom attribute
   // data-azora-feature="<key>". Directory tabs use the keys businesses,
   // groups, audios, churches and lkbi.
+  // ---- HOMEPAGE FEATURE CARDS ------------------------------------------------
+  // What the homepage's "Explore Azora" and "Coming soon" sections start with.
+  // Used once, the first time the database is set up. After that, admins edit
+  // the cards right on the homepage (this list is not read again).
+  STARTER_SHOWCASE: [
+    { section: "live", icon: "store", title: "Businesses", description: "Local businesses you can follow, contact and support.", linkLabel: "Browse businesses", link: "/app/dash#businesses" },
+    { section: "live", icon: "users", title: "Groups", description: "Networking groups, book clubs and more. Join one or start your own.", linkLabel: "Find a group", link: "/app/dash#groups" },
+    { section: "live", icon: "church", title: "Churches", description: "Find a church home in your community.", linkLabel: "See churches", link: "/app/dash#churches" },
+    { section: "live", icon: "audio", title: "Audios", description: "Learn while you listen. Save episodes to your dashboard.", linkLabel: "Start listening", link: "/app/dash#audios" },
+    { section: "live", icon: "chat", title: "Forums", description: "A place for everyone to share anything and learn everything. Ask questions, swap know-how, help each other out.", linkLabel: "Visit the forums", link: "/forums", wide: true },
+    { section: "soon", icon: "calendar", title: "Community events", description: "See what's happening near you and get involved." },
+    { section: "soon", icon: "map", title: "Business maps", description: "Let your local audience find you easier than ever." },
+  ],
+
+  // Section headings (admins can change these on the homepage too).
+  SHOWCASE_HEADINGS: {
+    liveKicker: "Explore Azora",
+    liveTitle: "Find your people, and your places.",
+    liveText: "Search local businesses, groups and churches, listen in, and ask the community.",
+    soonKicker: "Coming soon",
+    soonTitle: "More personal & professional tools.",
+    soonText: "On the way to your dashboard.",
+  },
+
   STARTER_FEATURES: [
     { key: "forums", name: "Forums", description: "Azora Forums at /forums.", paths: ["/forums"], selectors: ["[data-azora-forums]"] },
     { key: "changelog", name: "What's New (changelog)", description: "The updates page.", paths: ["/updates"], selectors: ["[data-azora-changelog]"] },
