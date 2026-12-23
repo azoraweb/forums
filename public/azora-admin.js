@@ -444,7 +444,7 @@ select.aza-input { appearance:auto; color-scheme:dark; color:var(--text); paddin
     var close = modal(x.emoji + " " + x.name, [
       when,
       h("div", null, [label("Greeting", "Leave empty for none"), hello, h("div", { class: "aza-hint", text: "Pops up in the corner once a day per visitor, then goes away." })]),
-      h("div", { class: "aza-check" }, [h("div", null, [h("b", { text: "Movement" }), h("small", { text: "Snow, leaves, fireworks. Off leaves just the garland under the navbar." })]), move]),
+      h("div", { class: "aza-check" }, [h("div", null, [h("b", { text: "Movement" }), h("small", { text: "Snow, leaves, fireworks. Off leaves just the garland, for everyone. When it's on, visitors can still turn it off for themselves." })]), move]),
       err,
     ], [h("button", { class: "aza-btn ghost", type: "button", text: "Cancel", onclick: function () { close(); } }), ok]);
   }

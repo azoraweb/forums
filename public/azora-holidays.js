@@ -6,6 +6,8 @@
  *   1. a garland hanging from the bottom edge of the navbar
  *   2. slow drifting shapes (snow, hearts, leaves...), or fireworks
  *   3. a small greeting, once a day per visitor
+ * A button in the bottom left lets each visitor stop the drifting shapes. The
+ * garland stays, and their choice is remembered for every holiday.
  * Clicks always pass through. Visitors who ask their device for reduced motion
  * get the garland and greeting without any movement.
  */
@@ -51,42 +53,50 @@
      glow:   the soft light under the navbar */
   var LOOKS = {
     "christmas": {
+      word: "snow",
       wire: "#2f9e63", glow: ["#ff4d5e", "#ffc94d", "#2fd27a"], lit: true,
       hang: [["bulb", "#ff4d5e"], ["bulb", "#ffc94d"], ["bulb", "#2fd27a"], ["bulb", "#5b8cff"], ["bulb", "#a78bff"]],
       drift: { shape: ["dot", "dot", "dot", "mark"], dark: ["#ffffff", "#dfe8ff"], light: ["#8fb0ea", "#a99cf0"], move: "fall", n: 46, size: [2, 5] }
     },
     "new-year": {
+      word: "confetti",
       wire: "#b9962f", glow: ["#ffd76a", "#a78bff", "#5b8cff"], lit: true,
       hang: [["star", "#ffd76a"], ["bulb", "#fff1c2"], ["bulb", "#a78bff"], ["bulb", "#fff1c2"]],
       drift: { shape: ["rect"], dark: ["#ffd76a", "#fff1c2", "#a78bff", "#5b8cff"], light: ["#d9a520", "#8b6cff", "#3d7bff"], move: "tumble", n: 20, size: [6, 10] },
       burst: ["#ffd76a", "#a78bff", "#6fa0ff"]
     },
     "valentines": {
+      word: "hearts",
       wire: "#8b4a6b", glow: ["#ff5f8f", "#a76bff", "#ff5f8f"],
       hang: [["heart", "#ff5f8f"], ["heart", "#ffa3c0"], ["heart", "#a78bff"]],
       drift: { shape: ["heart"], dark: ["#ff5f8f", "#ff8fb0", "#a78bff"], light: ["#f0437a", "#ff8fb0", "#8b6cff"], move: "rise", n: 20, size: [7, 15] }
     },
     "st-patricks": {
+      word: "clovers",
       wire: "#2c7a4b", glow: ["#23c46b", "#ffd05a", "#23c46b"],
       hang: [["clover", "#2fd27a"], ["clover", "#1fa45a"], ["clover", "#ffd05a"]],
       drift: { shape: ["clover"], dark: ["#2fd27a", "#1fa45a", "#7be3a8"], light: ["#149a50", "#2fbf70"], move: "tumble", n: 18, size: [8, 15] }
     },
     "easter": {
+      word: "petals",
       wire: "#8a7fb5", glow: ["#ff9ecb", "#8fd8ff", "#ffe08a"],
       hang: [["egg", "#ff9ecb"], ["egg", "#8fd8ff"], ["egg", "#ffe08a"], ["egg", "#b79bff"], ["egg", "#96e6b3"]],
       drift: { shape: ["petal"], dark: ["#ffc2dd", "#ff9ecb", "#ffe3f0"], light: ["#f58bbb", "#ffb0d3"], move: "tumble", n: 22, size: [6, 11] }
     },
     "july-4": {
+      word: "fireworks",
       wire: "#6b7aa8", glow: ["#ff4d5e", "#ffffff", "#3d7bff"], tight: true,
       hang: [["flag", "#e8384a"], ["flag", "#ffffff"], ["flag", "#2f62e0"]],
       drift: null, burst: ["#ff5a6a", "#ffffff", "#5b8cff"], burstLight: ["#e8384a", "#8b6cff", "#2f62e0"]
     },
     "halloween": {
+      word: "bats",
       wire: "#6b5a7d", glow: ["#ff8a2b", "#8b4dff", "#ff8a2b"], lit: true,
       hang: [["pumpkin", "#ff8a2b"], ["bat", "#a06bff"]],
       drift: { shape: ["bat"], dark: ["#8b5cf0", "#6b4bb8", "#ff8a2b"], light: ["#3a2a55", "#5a3f8c"], move: "fly", n: 9, size: [11, 20] }
     },
     "thanksgiving": {
+      word: "leaves",
       wire: "#8a5a34", glow: ["#ff9a3d", "#d9502e", "#ffc94d"],
       hang: [["leaf", "#e8662e"], ["leaf", "#ffb23d"], ["leaf", "#c9402b"], ["leaf", "#d98a3a"]],
       drift: { shape: ["leaf"], dark: ["#e8662e", "#ffb23d", "#c9402b", "#a8692f"], light: ["#d9561f", "#e89a22", "#b5351f"], move: "tumble", n: 18, size: [10, 18] }
@@ -108,8 +118,8 @@
     var b = brightness(doc.body); if (b === null) b = brightness(html);
     var light = b !== null && b > 0.6;
     if (flip) light = !light;
-    var btn = doc.querySelector('button[aria-label*="light/dark" i][aria-pressed]');
-    if (btn) light = btn.getAttribute("aria-pressed") === "true";
+    var sw = doc.querySelector('button[aria-label*="light/dark" i][aria-pressed]');
+    if (sw) light = sw.getAttribute("aria-pressed") === "true";
     return { light: light, counter: flipHtml };
   }
   var T = tone();
@@ -139,7 +149,19 @@
     ".azh-hi small{display:block;font-weight:400;font-size:12.5px;opacity:.7;margin-top:2px}",
     ".azh-hi button{all:unset;box-sizing:border-box;cursor:pointer;width:32px;height:32px;border-radius:9px;text-align:center;font-size:20px;line-height:30px;opacity:.65;flex:none}",
     ".azh-hi button:hover{opacity:1;background:rgba(139,108,255,.18)}.azh-hi button:focus-visible{outline:2px solid #8b6cff;opacity:1}",
-    "@media print{.azh,.azh-hi{display:none}}"
+    ".azh-b{all:unset;box-sizing:border-box;position:fixed;left:18px;bottom:20px;z-index:2001;display:flex;align-items:center;height:44px;min-width:44px;max-width:calc(100vw - 100px);padding:0 11px;border-radius:22px;cursor:pointer;white-space:nowrap;",
+    "background:#0d0d16;border:1px solid rgba(139,108,255,.4);color:#f2f3f8;font:600 13.5px/1 Inter,-apple-system,Segoe UI,Roboto,sans-serif;text-transform:none;letter-spacing:0;box-shadow:0 10px 26px -10px rgba(0,0,0,.6)}",
+    ".azh-b.light{background:#fff;color:#14121f;border-color:rgba(124,77,255,.35);box-shadow:0 10px 26px -12px rgba(60,40,120,.45)}",
+    ".azh-b.flip{filter:invert(1) hue-rotate(180deg)}",
+    ".azh-b:focus-visible{outline:2px solid #8b6cff;outline-offset:3px}",
+    ".azh-b i{position:relative;font-style:normal;font-size:20px;line-height:20px;width:20px;text-align:center;flex:none}",
+    ".azh-b[aria-checked=false] i{filter:grayscale(1);opacity:.7}",
+    ".azh-b[aria-checked=false] i:after{content:'';position:absolute;left:-3px;right:-3px;top:9px;height:2px;border-radius:2px;background:currentColor;transform:rotate(-45deg)}",
+    ".azh-b span{max-width:0;opacity:0;overflow:hidden;line-height:20px;transition:max-width .3s,opacity .2s,margin .3s}",
+    ".azh-b.open span,.azh-b:focus-visible span{max-width:190px;opacity:1;margin:0 4px 0 9px}",
+    "@media(hover:hover){.azh-b:hover span{max-width:190px;opacity:1;margin:0 4px 0 9px}}",
+    ".azh-calm~.azh-b span{transition:none}",
+    "@media print{.azh,.azh-hi,.azh-b{display:none}}"
   ].join("");
   doc.head.appendChild(css);
 
@@ -151,6 +173,7 @@
   layer.appendChild(garland);
   function paintTone() {
     layer.className = "azh" + (T.light ? " light" : "") + (T.counter ? " flip" : "") + (calm || !H.animate ? " azh-calm" : "");
+    if (btn) { btn.classList.toggle("light", T.light); btn.classList.toggle("flip", T.counter); }
     if (hi) { hi.classList.toggle("light", T.light); hi.classList.toggle("flip", T.counter); }
   }
 
@@ -325,8 +348,59 @@
     var n = Math.round(L.drift.n * Math.min(1, Math.max(0.45, W / 1200)));
     for (var i = 0; i < n; i++) bits.push(spawn({}, true));
   }
-  function go() { if (canvas && !raf && !doc.hidden) { prev = performance.now(); raf = requestAnimationFrame(frame); } }
+  function go() { if (canvas && floating && !raf && !doc.hidden) { prev = performance.now(); raf = requestAnimationFrame(frame); } }
   function halt() { cancelAnimationFrame(raf); raf = 0; }
+
+  /* ------------------------------------------------------- on/off button */
+  var FLOAT_KEY = "azora_holiday_float", floating = true, btn = null, folding = 0;
+  try { floating = localStorage.getItem(FLOAT_KEY) !== "off"; } catch (e) {}
+  function setFloating(on) {
+    floating = on;
+    if (on) { size(); fill(); sparks = []; nextBurst = 0.4; go(); }
+    else { halt(); ctx.clearRect(0, 0, W, HH); }
+    label();
+  }
+  function label() {
+    btn.setAttribute("aria-checked", String(floating));
+    btn.lastChild.textContent = "Turn " + (floating ? "off " : "on ") + L.word;
+  }
+  function unfold(ms) {
+    btn.classList.add("open");
+    clearTimeout(folding);
+    folding = setTimeout(function () { btn.classList.remove("open"); }, ms);
+  }
+  function addButton() {
+    btn = doc.createElement("button");
+    btn.type = "button";
+    btn.className = "azh-b";
+    btn.setAttribute("role", "switch");
+    btn.setAttribute("aria-label", "Floating " + L.word);
+    btn.innerHTML = '<i aria-hidden="true"></i><span aria-hidden="true"></span>';
+    btn.firstChild.textContent = H.emoji;
+    btn.onclick = function () {
+      setFloating(!floating);
+      try { localStorage.setItem(FLOAT_KEY, floating ? "on" : "off"); } catch (e) {}
+      unfold(2200);
+    };
+    label();
+    html.appendChild(btn);
+    // the same choice in every open tab
+    addEventListener("storage", function (e) { if (e.key === FLOAT_KEY && (e.newValue !== "off") !== floating) setFloating(!floating); });
+  }
+  // Sit above anything already docked in that corner, like the audio player.
+  function dock() {
+    var up = 0, els = doc.elementsFromPoint(40, innerHeight - 30);
+    for (var i = 0; i < els.length && !up; i++) {
+      var el = els[i];
+      if ((btn && btn.contains(el)) || (hi && hi.contains(el))) continue;
+      while (el && el !== html && getComputedStyle(el).position !== "fixed") el = el.parentElement;
+      if (!el || el === html) continue;
+      var r = el.getBoundingClientRect();
+      if (r.height < innerHeight * 0.4) up = Math.round(innerHeight - r.top);
+    }
+    if (btn) btn.style.bottom = (up ? up + 12 : 20) + "px";
+    if (hi) hi.style.bottom = (up ? up + 12 : 20) + (btn ? 54 : 0) + "px";
+  }
 
   /* ------------------------------------------------------------- greeting */
   var hi = null;
@@ -345,12 +419,9 @@
     if (H.preview) { var s = doc.createElement("small"); s.textContent = "Preview. Only you can see this."; hi.children[1].appendChild(s); }
     function close() { hi.classList.add("out"); setTimeout(function () { hi.remove(); }, 400); }
     hi.lastChild.onclick = close;
-    // sit above anything already docked in that corner, like the audio player
-    var el = doc.elementFromPoint(40, innerHeight - 30);
-    while (el && el !== html && getComputedStyle(el).position !== "fixed") el = el.parentElement;
-    if (el && el !== html) { var r = el.getBoundingClientRect(); if (r.height < innerHeight * 0.4) hi.style.bottom = Math.round(innerHeight - r.top + 12) + "px"; }
     html.appendChild(hi);
-    paintTone();
+    dock(); paintTone();
+    if (btn) unfold(9000);  // spell the button out while the greeting is up
     setTimeout(function () { hi.classList.remove("out"); }, 60);
     if (!H.preview) setTimeout(close, 9000);
   }
@@ -367,19 +438,20 @@
       canvas = doc.createElement("canvas");
       ctx = canvas.getContext("2d");
       layer.insertBefore(canvas, garland);
-      size(); fill(); go();
+      size(); if (floating) fill(); go();
+      addButton(); dock(); paintTone();
       doc.addEventListener("visibilitychange", function () { doc.hidden ? halt() : go(); });
     }
     addEventListener("scroll", queue, { passive: true });
     addEventListener("resize", function () {
       var w = W;
       if (!navEl) navEl = nav();
-      drawGarland(); lastY = null; queue();
+      drawGarland(); lastY = null; queue(); dock();
       // phone address bars resize the height constantly; only refill on a new width
       size(); if (canvas && w !== W) fill();
     });
     // the navbar can grow or appear once fonts, logos and Memberstack load
-    [400, 1500, 4000].forEach(function (ms) { setTimeout(function () { if (!navEl) navEl = nav(); drawGarland(); queue(); }, ms); });
+    [400, 1500, 4000].forEach(function (ms) { setTimeout(function () { if (!navEl) navEl = nav(); drawGarland(); queue(); dock(); }, ms); });
     // follow the light/dark switch
     var check = 0;
     function recheck() {
@@ -393,6 +465,7 @@
     var mo = new MutationObserver(recheck);
     [html, doc.body].forEach(function (el) { mo.observe(el, { attributes: true, attributeFilter: ["class", "style", "data-theme", "data-mode"] }); });
     doc.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("button[aria-pressed]")) { recheck(); setTimeout(recheck, 500); } });
+    doc.addEventListener("click", function () { setTimeout(dock, 600); });  // the audio player may have just opened
     setTimeout(recheck, 1500);
     setTimeout(greet, 900);
   }

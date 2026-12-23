@@ -143,6 +143,7 @@ The admin panel also has a **Holiday styles** section. Turn a holiday on and the
 
 - **Dates** run midnight to midnight Eastern (`HOLIDAY_TIMEZONE` in `config.js`). Easter and Thanksgiving are worked out each year. If two overlap, the one that started most recently shows.
 - **Preview** opens the homepage with `?azora-holiday=<key>`. It works on any page and any date, even while the holiday is off.
+- **Visitors** can stop the floating shapes with the button in the bottom left. The garland stays. The choice is saved in their browser and covers every holiday.
 - `/app/meet` is never decorated (`HOLIDAY_SKIP_PAGES`).
 - `/azora-features.js` loads `/azora-holidays.js` only while a holiday is showing, so there is nothing extra to add in Webflow.
 - To add a holiday, add it to `HOLIDAYS` in `config.js` and give the same key a look in `LOOKS` in `public/azora-holidays.js`.
