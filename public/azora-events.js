@@ -23,7 +23,7 @@
 .aze, .aze *, .aze-ov, .aze-ov *, .aze-toast { box-sizing:border-box; }
 .aze, .aze-ov, .aze-toast { --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16); --panel:#0b0b12; --panel2:#12121c; --panel3:#191926;
   --text:#f2f3f8; --silver:#c4c8d4; --dim:#9298ab; --violet:#a78bff; --danger:#ff8fa3; --green:#6ff0c0;
-  --grad:linear-gradient(135deg,#7c4dff 0%,#5468ff 50%,#2f8cff 100%); color:var(--text); font-size:15px; line-height:1.5; text-align:left; font-style:normal; text-transform:none; letter-spacing:normal; -webkit-font-smoothing:antialiased; }
+  --grad:linear-gradient(135deg,#7c4dff 0%,#5468ff 50%,#2f8cff 100%); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif; font-size:15px; line-height:1.5; text-align:left; font-style:normal; text-transform:none; letter-spacing:normal; -webkit-font-smoothing:antialiased; }
 .aze { width:100%; }
 :where(.aze, .aze-ov) :is(h2,h3,h4,p,ul) { margin:0; padding:0; font-family:inherit; text-transform:none; letter-spacing:normal; color:inherit; font-style:normal; }
 :where(.aze, .aze-ov) :is(button,input,select,textarea) { font:inherit; color:inherit; text-transform:none; letter-spacing:normal; margin:0; }
@@ -148,7 +148,8 @@ textarea.aze-in { padding:11px 13px; min-height:110px; resize:vertical; line-hei
 .aze-person div { flex:1; min-width:0; } .aze-person b { display:block; font-weight:600; } .aze-person small { color:var(--dim); font-size:13px; overflow-wrap:anywhere; }
 .aze-toast { position:fixed; left:50%; bottom:26px; transform:translateX(-50%); z-index:99999; background:#191926; border:1px solid var(--line2); padding:12px 17px; border-radius:12px; font-size:14.5px; max-width:calc(100vw - 32px); }
 .aze-toast.err { border-color:rgba(255,93,122,.6); }
-.aze-hostsec { margin-top:28px; }
+/* same width as the group, church and business page above it */
+.aze[data-azora-events="host"] { max-width:980px; margin:32px auto; }
 @media (max-width:640px) {
   .aze-ban { grid-template-columns:1fr; } .aze-ban .pic { min-height:0; aspect-ratio:16/9; order:-1; } .aze-ban .tx { padding:20px; }
   .aze-ban .btns { width:100%; } .aze-ban .btns > * { flex:1; }

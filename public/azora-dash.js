@@ -29,7 +29,7 @@
   var NAVS = [".w-nav", '[role="banner"]', "header"], FOOT = 'footer, [role="contentinfo"], [class*="footer" i]';
 
   var CSS = `
-.azdash { width:100%; max-width:972px; margin:0 auto; padding:46px 16px 110px; box-sizing:border-box; color:#f2f3f8; text-align:left; font-size:15px; line-height:1.5; text-transform:none; letter-spacing:normal; }
+.azdash { width:100%; max-width:972px; margin:0 auto; padding:46px 16px 110px; box-sizing:border-box; color:#f2f3f8; text-align:left; font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif; font-size:15px; line-height:1.5; text-transform:none; letter-spacing:normal; }
 .azdash *, .azdash *::before { box-sizing:border-box; }
 .azdash [hidden] { display:none !important; }
 [data-azdash-old] { display:none !important; }
