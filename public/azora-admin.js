@@ -283,7 +283,8 @@ select.aza-input { appearance:auto; color-scheme:dark; color:var(--text); paddin
     try {
       var r = await api("/api/features?key=" + encodeURIComponent(f.key), { method: "PATCH", body: { mode: mode } });
       Object.assign(f, r.feature);
-      toast(mode === "dev" ? "🚧 " + f.name + " is in dev mode. Members will see “Under construction” within about 15 seconds." : "✅ " + f.name + " is live for everyone (within about 15 seconds).");
+      if (f.key === "new-dash") toast(mode === "dev" ? "Only admins and developers get the new dashboard now. Everyone else has the old one." : "✅ Everyone gets the new dashboard (within about 15 seconds).");
+      else toast(mode === "dev" ? "🚧 " + f.name + " is in dev mode. Members will see “Under construction” within about 15 seconds." : "✅ " + f.name + " is live for everyone (within about 15 seconds).");
     } catch (e) { f.mode = before; toast(e.message, true); }
     drawList(); drawSummary();
   }
@@ -449,6 +450,14 @@ select.aza-input { appearance:auto; color-scheme:dark; color:var(--text); paddin
     ], [h("button", { class: "aza-btn ghost", type: "button", text: "Cancel", onclick: function () { close(); } }), ok]);
   }
 
+  // The list lives with the events widget; load it when it's needed.
+  function openCreators(btn) {
+    if (window.AzoraEvents) return window.AzoraEvents.openCreators();
+    btn.disabled = true;
+    var s = h("script", { src: API + "/azora-events.js", onload: function () { btn.disabled = false; window.AzoraEvents.mount(h("div", { "data-azora-events": "banner" })); window.AzoraEvents.openCreators(); }, onerror: function () { btn.disabled = false; toast("Couldn't load the events list. Please try again.", true); } });
+    document.head.appendChild(s);
+  }
+
   async function boot(el) {
     root = el;
     if (!document.getElementById("aza-css")) document.head.appendChild(h("style", { id: "aza-css", text: CSS }));
@@ -473,6 +482,10 @@ select.aza-input { appearance:auto; color-scheme:dark; color:var(--text); paddin
     ]));
     el.appendChild(h("div", { class: "aza-tools" }, [h("h2", { text: "Features" }), h("button", { class: "aza-btn primary", type: "button", text: "+ Add feature", onclick: function () { editor(null); } })]));
     el.appendChild(listEl);
+    el.appendChild(h("section", { class: "aza-hol" }, [
+      h("div", { class: "aza-tools" }, [h("h2", { text: "Events" }), h("button", { class: "aza-btn", type: "button", text: "Who can add events", onclick: function (e) { openCreators(e.currentTarget); } })]),
+      h("p", { class: "aza-hol-lead", style: "margin-bottom:0 !important", text: "Admins can always add events. Allow other members here." }),
+    ]));
     holEl = h("section", { class: "aza-hol" });
     el.appendChild(holEl);
     el.appendChild(h("div", { class: "aza-help" }, [

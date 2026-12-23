@@ -42,6 +42,8 @@ async function script(req, res) {
     features,
     holidays,
     holidayTimezone: config.HOLIDAY_TIMEZONE,
+    dashPage: config.DASH_PAGE,
+    eventHostPages: config.EVENT_HOST_PAGES,
     holidaySkip: config.HOLIDAY_SKIP_PAGES,
     plans: { admin: config.ADMIN_PLAN_ID, developer: config.DEVELOPER_PLAN_ID },
     defaultMessage: FT.DEFAULT_MESSAGE,

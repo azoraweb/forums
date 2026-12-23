@@ -101,6 +101,40 @@
           "value": "public, max-age=300, s-maxage=300"
         }
       ]
+    },
+    {
+      "source": "/azora-events.js",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/javascript; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, s-maxage=300"
+        }
+      ]
+    },
+    {
+      "source": "/azora-dash.js",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/javascript; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, s-maxage=300"
+        }
+      ]
     }
   ],
   "rewrites": [
@@ -111,6 +145,10 @@
     {
       "source": "/api/showcase",
       "destination": "/api/team?__route=showcase"
+    },
+    {
+      "source": "/api/events",
+      "destination": "/api/team?__route=events"
     }
   ]
 }

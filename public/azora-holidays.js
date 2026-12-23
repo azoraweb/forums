@@ -182,8 +182,8 @@
     var els = doc.querySelectorAll(".w-nav, header, [role=banner], nav"), best = null;
     for (var i = 0; i < els.length; i++) {
       var r = els[i].getBoundingClientRect();
-      // full-width bar near the top of the page
-      if (r.width > innerWidth * 0.6 && r.height > 30 && r.height < 220 && r.top + scrollY < 160 + scrollY && r.top < 160) {
+      // a wide bar near the top of the page (on the dash it's narrower than the window)
+      if (r.width > Math.min(innerWidth * 0.6, 560) && r.height > 30 && r.height < 220 && r.top + scrollY < 160 + scrollY && r.top < 160) {
         if (!best || r.width * r.height > best.a) best = { el: els[i], a: r.width * r.height };
       }
     }

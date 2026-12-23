@@ -99,6 +99,26 @@ module.exports = {
   // Webflow page where the admin panel lives (used for "Manage" links).
   ADMIN_PAGE: "/admin",
 
+  // ---- EVENTS ----------------------------------------------------------------
+  // Events live in the Webflow "Events" collection (so /events/... pages work).
+  // Who hosts one, its end time, its place and whether it's a banner event are
+  // kept in this project's database. Meetings (the calendar) are separate.
+  EVENTS_COLLECTION_ID: process.env.EVENTS_COLLECTION_ID || "685359c1f5bcc719299a47fb",
+  // Event times are entered and shown on this clock.
+  EVENT_TIMEZONE: "America/New_York",
+  // An event with no end time counts as over this many hours after it starts.
+  EVENT_DEFAULT_HOURS: 3,
+  // What an event can be listed under. Field names are Webflow display names.
+  EVENT_HOSTS: {
+    business: { label: "Business", collection: process.env.BUSINESS_COLLECTION_ID || "681fd67661501902f76f308a", name: ["Business Name", "Name"], image: ["Logo"] },
+    group: { label: "Group", collection: process.env.GROUPS_COLLECTION_ID || "691808417f1219f2df64455d", name: ["Name"], image: ["Group Image"] },
+    church: { label: "Church", collection: process.env.CHURCHES_COLLECTION_ID || "68def8263b981dedc9c3eb6f", name: ["Name"], image: ["Logo"] },
+  },
+  // Their pages on the site: each one lists its own upcoming events.
+  EVENT_HOST_PAGES: { business: ["/businesses/*"], group: ["/groups/*"], church: ["/churces/*", "/churches/*"] },
+  // The dashboard page the new layout runs on.
+  DASH_PAGE: "/app/dash",
+
   // ---- HOLIDAY STYLES --------------------------------------------------------
   // Turned on/off (and re-dated) in the admin panel. All of them start off.
   //   start / end      first and last day, "MM-DD", every year
@@ -164,6 +184,8 @@ module.exports = {
     { key: "dashboard", name: "Dashboard", description: "The member dashboard (profile, business card, LKBI students, business posts).", paths: ["/app/dash", "/app/dash/*"], selectors: [], since: 3 },
     { key: "team", name: "Meet the team", description: "The Meet the team page.", paths: ["/team"], selectors: ["[data-azora-team]"], since: 4 },
     { key: "inbox", name: "Inbox", description: "The inbox button in the navbar (hidden from members while in dev mode).", paths: [], selectors: [], since: 5 },
+    { key: "event-list", name: "Events", description: "Community events: the dashboard tab, banner events, and events on group, church and business pages.", paths: [], selectors: [], since: 8 },
+    { key: "new-dash", name: "New dashboard layout", description: "Dev mode: only admins and developers get the new layout, everyone else keeps the old one. Live: everyone gets the new layout.", paths: [], selectors: [], since: 8, mode: "dev" },
   ],
 
   // Forums created the very first time the database is set up.

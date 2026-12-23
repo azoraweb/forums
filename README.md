@@ -85,6 +85,7 @@ Everything is in `config.js`: plan IDs, post types, character limits, photos per
 | `GET /api/me` | members | Role, ban status, email setting |
 | `POST /api/upload` | members | One photo, stored in Webflow Assets |
 | `GET /api/features` · `POST/PATCH/DELETE` | anyone · admins | Feature switches |
+| `GET /api/events` · `POST/PATCH/DELETE` | anyone · creators & admins | Community events, creators list |
 | `PATCH /api/features?holiday=` | admins | Holiday styles: on/off, dates, greeting, movement |
 | `GET /azora-features.js` (→ `/api/features?script=1`) | anyone | Site-wide switch script with the current switches built in |
 
@@ -246,3 +247,25 @@ Optional on the `<div>`: `data-login="/log-in"` (where logged-out visitors go wh
 - Visitors see changes within about a minute (the public list is cached for 30 seconds).
 
 The cards start out as what the homepage showed before (`STARTER_SHOWCASE` in `config.js`, used once). API: `/api/showcase`; only admins can change anything.
+
+---
+
+# Events and the new dashboard
+
+**Events** are items in the Webflow **Events** collection. The host, end time, place, creator and banner setting are kept in this project's database (`event_info`). The group meeting calendar is a separate project and isn't touched.
+
+| Person | Can |
+|---|---|
+| Everyone | See events, get directions, add to calendar, share |
+| **Creators** (picked by admins) | Add events under any group, church, business or Azora itself; edit and delete their own |
+| **Admins** | Edit and delete every event, make **banner events**, choose creators |
+
+- **Choose creators:** Events tab → **Who can add events**, or the admin panel.
+- **Banner events** show at the top of the dashboard's Home and Events tabs until they're over. Several take turns with dots.
+- **Host pages:** each group, church and business page lists its own upcoming events by itself.
+- Times are entered and shown in Eastern time (`EVENT_TIMEZONE` in `config.js`).
+- Switches in the admin panel: **Events** and **New dashboard layout**.
+
+**New dashboard layout** (`public/azora-dash.js`) sorts the widgets already on `/app/dash` into Home, Events, Discover, My groups, My posts and Profile, and hides the old layout around them. In **Dev mode** only admins and developers get it. **Live** gives it to everyone. `/app/dash?classic` shows the old layout once. Nothing in Webflow has to change; keep the old widgets on the page, because the new layout uses them.
+
+Show events elsewhere with an Embed: `<div data-azora-events="list"></div>` (or `banner`, or `next`) plus `<script src="https://forums-orpin.vercel.app/azora-events.js" defer></script>`.
