@@ -85,6 +85,7 @@ Everything is in `config.js`: plan IDs, post types, character limits, photos per
 | `GET /api/me` | members | Role, ban status, email setting |
 | `POST /api/upload` | members | One photo, stored in Webflow Assets |
 | `GET /api/features` · `POST/PATCH/DELETE` | anyone · admins | Feature switches |
+| `PATCH /api/features?holiday=` | admins | Holiday styles: on/off, dates, greeting, movement |
 | `GET /azora-features.js` (→ `/api/features?script=1`) | anyone | Site-wide switch script with the current switches built in |
 
 Removing a post or reply only hides it, so moderators can restore it. Every moderator action is recorded in the activity log.
@@ -135,6 +136,16 @@ The panel starts with Forums, Changelog, Businesses, Business posts, Groups, Aud
 Other scripts can check a switch with `window.AzoraFeatures` (`mode(key)`, `await ready`, `blocked(key)`, `placeholder(key)`, `badge(key)`).
 
 If the database can't be reached, everything stays visible, so the site never goes dark because of a switch.
+
+## Holiday styles
+
+The admin panel also has a **Holiday styles** section. Turn a holiday on and the whole site decorates itself on its dates every year: a garland under the navbar, drifting shapes or fireworks, and a greeting once a day per visitor. All holidays start off.
+
+- **Dates** run midnight to midnight Eastern (`HOLIDAY_TIMEZONE` in `config.js`). Easter and Thanksgiving are worked out each year. If two overlap, the one that started most recently shows.
+- **Preview** opens the homepage with `?azora-holiday=<key>`. It works on any page and any date, even while the holiday is off.
+- `/app/meet` is never decorated (`HOLIDAY_SKIP_PAGES`).
+- `/azora-features.js` loads `/azora-holidays.js` only while a holiday is showing, so there is nothing extra to add in Webflow.
+- To add a holiday, add it to `HOLIDAYS` in `config.js` and give the same key a look in `LOOKS` in `public/azora-holidays.js`.
 
 ---
 

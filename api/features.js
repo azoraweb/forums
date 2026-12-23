@@ -4,6 +4,7 @@
 //   POST    (admins)         { key, name, description, mode, message, paths[], selectors[] }
 //   PATCH   ?key= (admins)   any of those fields (e.g. { mode: "dev" })
 //   DELETE  ?key= (admins)
+//   PATCH   ?holiday= (admins)  holiday styles: { on, start, end, before, after, greeting, animate }
 
 const config = require("../config");
 const db = require("../lib/db");
@@ -11,13 +12,14 @@ const { handler, HttpError, noStore } = require("../lib/http");
 const { viewer } = require("../lib/auth");
 const FT = require("../lib/features");
 const F = require("../lib/forum");
+const HD = require("../lib/holidays");
 const client = require("../lib/featuresClient");
 
 module.exports = handler(async (req, res) => {
   switch (req.method) {
     case "GET": return get(req, res);
     case "POST": return create(req, res);
-    case "PATCH": return edit(req, res);
+    case "PATCH": return req.query.holiday ? editHoliday(req, res) : edit(req, res);
     case "DELETE": return remove(req, res);
     default: throw new HttpError(405, "Method not allowed");
   }
@@ -34,8 +36,13 @@ async function script(req, res) {
     ok = false; // database unreachable: everything stays visible (fail open)
     console.error("[features] couldn't load switches", e);
   }
+  let holidays = [];
+  try { holidays = await HD.forSite(); } catch (e) { ok = false; console.error("[holidays] couldn't load", e); }
   const data = {
     features,
+    holidays,
+    holidayTimezone: config.HOLIDAY_TIMEZONE,
+    holidaySkip: config.HOLIDAY_SKIP_PAGES,
     plans: { admin: config.ADMIN_PLAN_ID, developer: config.DEVELOPER_PLAN_ID },
     defaultMessage: FT.DEFAULT_MESSAGE,
     adminPage: config.ADMIN_PAGE,
@@ -53,7 +60,7 @@ async function get(req, res) {
     noStore(res);
     const v = await viewer(req);
     if (!v.isAdmin) throw new HttpError(403, "Only Azora admins can open the admin panel.");
-    return { features: await FT.list(), me: { name: v.name, isAdmin: true }, settings: { defaultMessage: FT.DEFAULT_MESSAGE, adminPage: config.ADMIN_PAGE } };
+    return { features: await FT.list(), holidays: await HD.list(), me: { name: v.name, isAdmin: true }, settings: { defaultMessage: FT.DEFAULT_MESSAGE, adminPage: config.ADMIN_PAGE } };
   }
   res.setHeader("Cache-Control", "public, s-maxage=15, stale-while-revalidate=60");
   const features = (await FT.list()).map((f) => ({ key: f.key, name: f.name, mode: f.mode, message: f.message, paths: f.paths, selectors: f.selectors }));
@@ -136,6 +143,11 @@ async function edit(req, res) {
   FT.bust();
   await F.log(v, f.mode ? `feature.${f.mode}` : "feature.edit", { detail: row.name });
   return { feature: FT.serialize(row) };
+}
+
+async function editHoliday(req, res) {
+  const v = await requireAdmin(req, res);
+  return HD.save(v, String(req.query.holiday), req.body);
 }
 
 async function remove(req, res) {

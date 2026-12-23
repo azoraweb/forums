@@ -99,6 +99,27 @@ module.exports = {
   // Webflow page where the admin panel lives (used for "Manage" links).
   ADMIN_PAGE: "/admin",
 
+  // ---- HOLIDAY STYLES --------------------------------------------------------
+  // Turned on/off (and re-dated) in the admin panel. All of them start off.
+  //   start / end      first and last day, "MM-DD", every year
+  //   moving           a day that changes every year: "easter" or "thanksgiving",
+  //                    shown from `before` days ahead until `after` days past it
+  // The look of each one lives in public/azora-holidays.js under the same key.
+  HOLIDAYS: [
+    { key: "new-year", name: "New Year's", emoji: "🎉", start: "12-31", end: "01-02", greeting: "Happy New Year from Azora!" },
+    { key: "valentines", name: "Valentine's Day", emoji: "💜", start: "02-10", end: "02-14", greeting: "Happy Valentine's Day from Azora!" },
+    { key: "st-patricks", name: "St. Patrick's Day", emoji: "🍀", start: "03-14", end: "03-17", greeting: "Happy St. Patrick's Day from Azora!" },
+    { key: "easter", name: "Easter", emoji: "🌷", moving: "easter", before: 6, after: 0, greeting: "Happy Easter from Azora!" },
+    { key: "july-4", name: "Independence Day", emoji: "🎆", start: "07-01", end: "07-04", greeting: "Happy 4th of July from Azora!" },
+    { key: "halloween", name: "Halloween", emoji: "🎃", start: "10-24", end: "10-31", greeting: "Happy Halloween from Azora!" },
+    { key: "thanksgiving", name: "Thanksgiving", emoji: "🍂", moving: "thanksgiving", before: 6, after: 0, greeting: "Happy Thanksgiving from Azora!" },
+    { key: "christmas", name: "Christmas", emoji: "🎄", start: "12-01", end: "12-26", greeting: "Merry Christmas from Azora!" },
+  ],
+  // Whose midnight counts when a holiday starts and ends.
+  HOLIDAY_TIMEZONE: "America/New_York",
+  // Pages that never get decorated (nobody wants snow over a video call).
+  HOLIDAY_SKIP_PAGES: ["/app/meet"],
+
   // Features created the first time the switches are set up. Add, edit or
   // remove them from the admin panel afterwards — this list isn't used again.
   //   paths:     pages that show "Under construction" ("/business/*" = every page under /business/)

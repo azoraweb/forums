@@ -7,6 +7,9 @@
  * Flip any feature between Live and Dev mode. In dev mode, admins and
  * developers still see it (with a DEV badge); everyone else sees
  * "Under construction. Back soon."
+ *
+ * Holiday styles: turn a holiday on and the site decorates itself on its
+ * dates every year (the decorations are in azora-holidays.js).
  */
 (function () {
   "use strict";
@@ -67,6 +70,29 @@
 .aza-seg.dev .knob { transform:translateX(100%); background:rgba(255,191,71,.16); box-shadow:inset 0 0 0 1px rgba(255,191,71,.5); }
 .aza-seg.live button.l { color:#6ff0c0; } .aza-seg.dev button.d { color:#ffd27a; }
 .aza-seg.busy { opacity:.6; pointer-events:none; }
+.aza-hol { margin-top:36px; scroll-margin-top:130px; }
+.aza-hol .aza-tools { margin-bottom:4px; }
+.aza-hol-lead { color:var(--silver); font-size:14px; margin-bottom:14px !important; max-width:640px; }
+.aza-hols { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.aza-hcard { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:4px 14px; align-items:center; padding:16px 18px; background:var(--panel); border:1px solid var(--line); border-radius:16px; transition:border-color .2s; }
+.aza-hcard.on { border-color:rgba(139,108,255,.45); }
+.aza-hcard.showing { border-color:rgba(56,211,159,.5); }
+.aza-hcard .e { font-size:26px; line-height:1; }
+.aza-hcard h3 { font-size:16px; font-weight:700; }
+.aza-hcard .when { color:var(--silver); font-size:13.5px; }
+.aza-hcard .st { font-size:12.5px; color:var(--dim); }
+.aza-hcard.on .st { color:#b9a6ff; } .aza-hcard.showing .st { color:#6ff0c0; font-weight:600; }
+.aza-hcard .row { grid-column:2 / -1; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:6px; }
+.aza-hcard .acts { display:flex; gap:4px; margin-right:-11px; }
+.aza-sw { position:relative; width:50px; height:29px; border-radius:20px; background:#06060b !important; box-shadow:inset 0 0 0 1px var(--line2); transition:background .2s; flex:none; }
+.aza-sw::after { content:""; position:absolute; top:4px; left:4px; width:21px; height:21px; border-radius:50%; background:var(--dim); transition:transform .2s, background .2s; }
+.aza-sw[aria-checked=true] { background:var(--grad) !important; } .aza-sw[aria-checked=true]::after { transform:translateX(21px); background:#fff; }
+.aza-sw:focus-visible { outline:2px solid #8b6cff; outline-offset:2px; } .aza-sw[disabled] { opacity:.55; }
+.aza-two { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.aza-md { display:grid; grid-template-columns:1fr 76px; gap:8px; }
+select.aza-input { appearance:auto; color-scheme:dark; color:var(--text); padding:0 10px; }
+.aza-check { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+.aza-check b { display:block; font-size:14.5px; font-weight:600; } .aza-check small { color:var(--dim); font-size:12.5px; }
 .aza-help { margin-top:24px; padding:18px 20px; border-radius:16px; border:1px dashed var(--line2); color:var(--silver); font-size:14px; }
 .aza-help h3 { color:#fff; font-size:15px; margin-bottom:8px; }
 .aza-help code { background:rgba(255,255,255,.08); padding:2px 6px; border-radius:5px; font-size:13px; color:#fff; }
@@ -114,6 +140,7 @@
   .aza-feat { grid-template-columns:1fr; }
   .aza-right { align-items:stretch; }
   .aza-seg { display:flex; } .aza-seg button { flex:1; }
+  .aza-hols, .aza-two { grid-template-columns:1fr; }
 }
 `;
 
@@ -193,8 +220,8 @@
   }
 
   /* --------------------------------------------------------------- state */
-  var S = { features: [], settings: {} };
-  var root, listEl, sumEl;
+  var S = { features: [], holidays: [], settings: {} };
+  var root, listEl, sumEl, holEl;
 
   function previewing() { try { return localStorage.getItem("azora_preview_member") === "1"; } catch (e) { return false; } }
 
@@ -204,6 +231,9 @@
     var dev = S.features.length - live;
     sumEl.appendChild(h("span", { class: "aza-pill" }, [h("i", { style: "background:var(--green);box-shadow:0 0 8px var(--green)" }), h("b", { text: String(live) }), " live"]));
     sumEl.appendChild(h("span", { class: "aza-pill" }, [h("i", { style: "background:var(--amber);box-shadow:0 0 8px var(--amber)" }), h("b", { text: String(dev) }), " in dev mode"]));
+    var on = S.holidays.filter(function (x) { return x.on; }), showing = on.filter(function (x) { return x.showing; })[0];
+    if (S.holidays.length) sumEl.appendChild(h("button", { class: "aza-pill", type: "button", onclick: function () { holEl.scrollIntoView({ behavior: "smooth" }); } },
+      showing ? [showing.emoji + " ", h("b", { text: showing.name }), " is showing"] : ["🎄 ", h("b", { text: String(on.length) }), on.length === 1 ? " holiday on" : " holidays on"]));
     var p = previewing();
     sumEl.appendChild(h("button", { class: "aza-btn sm", type: "button", style: "margin-left:auto", title: "See the site the way a regular member does (on this browser only)",
       onclick: function () {
@@ -318,8 +348,8 @@
   async function load() {
     try {
       var d = await api("/api/features?admin=1");
-      S.features = d.features; S.settings = d.settings || {};
-      drawList(); drawSummary();
+      S.features = d.features; S.holidays = d.holidays || []; S.settings = d.settings || {};
+      drawList(); drawHolidays(); drawSummary();
     } catch (e) {
       clear(root);
       root.appendChild(h("div", { class: "aza-empty" }, [h("div", { class: "big", text: e.status === 401 || e.status === 403 ? "🔒" : "⚠️" }),
@@ -327,6 +357,96 @@
         h("p", { text: e.status === 401 ? "Log in with your Azora admin account to manage features." : e.message }),
         e.status === 401 ? h("a", { class: "aza-btn primary", href: root.getAttribute("data-login-url") || "/login", text: "Log in" }) : null]));
     }
+  }
+
+  /* ------------------------------------------------------ holiday styles */
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  function nice(iso, year) {
+    var p = iso.split("-");
+    return MONTHS[p[1] - 1].slice(0, 3) + " " + Number(p[2]) + (year ? ", " + p[0] : "");
+  }
+  function span(r) { return r[0] === r[1] ? nice(r[0], true) : nice(r[0], r[0].slice(0, 4) !== r[1].slice(0, 4)) + " – " + nice(r[1], true); }
+
+  function drawHolidays() {
+    clear(holEl);
+    if (!S.holidays.length) return;
+    holEl.appendChild(h("div", { class: "aza-tools" }, h("h2", { text: "Holiday styles" })));
+    holEl.appendChild(h("p", { class: "aza-hol-lead", text: "Turn a holiday on and the whole site decorates itself on those dates, every year. It takes itself down afterwards." }));
+    holEl.appendChild(h("div", { class: "aza-hols" }, S.holidays.map(holidayCard)));
+  }
+
+  function holidayCard(x) {
+    var sw = h("button", { class: "aza-sw", type: "button", role: "switch", "aria-checked": String(x.on), "aria-label": x.name, onclick: function () { saveHoliday(x, { on: !x.on }, sw).catch(function (e) { toast(e.message, true); }); } });
+    return h("div", { class: "aza-hcard" + (x.on ? " on" : "") + (x.showing ? " showing" : ""), "data-holiday": x.key }, [
+      h("span", { class: "e", text: x.emoji, "aria-hidden": "true" }),
+      h("div", null, [h("h3", { text: x.name }), h("div", { class: "when", text: span(x.ranges[0]) })]),
+      sw,
+      h("div", { class: "row" }, [
+        h("span", { class: "st", text: x.showing ? "Showing now" : x.on ? "On" : "Off" }),
+        h("span", { class: "acts" }, [
+          h("a", { class: "aza-btn sm ghost", href: "/?azora-holiday=" + x.key, target: "_blank", rel: "noopener", text: "Preview", title: "Open the homepage with this style. Only you see it." }),
+          h("button", { class: "aza-btn sm ghost", type: "button", text: "Edit", onclick: function () { holidayEditor(x); } }),
+        ]),
+      ]),
+    ]);
+  }
+
+  async function saveHoliday(x, body, btn) {
+    btn.disabled = true;
+    try {
+      var r = await api("/api/features?holiday=" + encodeURIComponent(x.key), { method: "PATCH", body: body });
+      S.holidays = r.holidays;
+      var now = S.holidays.filter(function (y) { return y.key === x.key; })[0];
+      toast(!now.on ? now.name + (body.on === false ? " is off." : " saved. It's still off.") : now.showing ? now.emoji + " " + now.name + " is on. The site changes within about 15 seconds." : now.emoji + " " + now.name + " is on for " + span(now.ranges[0]) + ".");
+      drawHolidays(); drawSummary();
+    } finally { btn.disabled = false; }
+  }
+
+  function holidayEditor(x) {
+    var err = h("div", { class: "aza-err", role: "alert" }), when, dates;
+    function label(text, hint) { return h("div", { class: "aza-label" }, [text, hint ? h("span", { text: hint }) : null]); }
+    if (x.moving) {
+      var before = h("input", { class: "aza-input", type: "number", min: "0", max: "30", value: String(x.before), "aria-label": "Days before" });
+      var after = h("input", { class: "aza-input", type: "number", min: "0", max: "14", value: String(x.after), "aria-label": "Days after" });
+      when = h("div", null, [
+        h("div", { class: "aza-two" }, [h("div", null, [label("Start this many days before"), before]), h("div", null, [label("Keep it up this many days after"), after])]),
+        h("div", { class: "aza-hint", text: x.name + " moves every year, so the date is worked out for you." }),
+      ]);
+      dates = function () { return { before: before.value === "" ? "" : Number(before.value), after: after.value === "" ? "" : Number(after.value) }; };
+    } else {
+      var monthDay = function (md, name) {
+        var m = h("select", { class: "aza-input", "aria-label": name + ": month" }, MONTHS.map(function (n, i) { return h("option", { value: String(i + 1), text: n }); }));
+        var d = h("select", { class: "aza-input", "aria-label": name + ": day" });
+        function fillDays(keep) {
+          clear(d);
+          for (var i = 1, n = new Date(2024, Number(m.value), 0).getDate(); i <= n; i++) d.appendChild(h("option", { value: String(i), text: String(i) }));
+          d.value = String(Math.min(keep, n));
+        }
+        m.value = String(Number(md.slice(0, 2))); fillDays(Number(md.slice(3)));
+        m.addEventListener("change", function () { fillDays(Number(d.value)); });
+        return { el: h("div", { class: "aza-md" }, [m, d]), get: function () { return ("0" + m.value).slice(-2) + "-" + ("0" + d.value).slice(-2); } };
+      };
+      var a = monthDay(x.start, "First day"), b = monthDay(x.end, "Last day");
+      when = h("div", null, [
+        h("div", { class: "aza-two" }, [h("div", null, [label("First day"), a.el]), h("div", null, [label("Last day"), b.el])]),
+        h("div", { class: "aza-hint", text: "Same dates every year, midnight to midnight Eastern time." }),
+      ]);
+      dates = function () { return { start: a.get(), end: b.get() }; };
+    }
+    var hello = h("input", { class: "aza-input", maxlength: "80", value: x.greeting, "aria-label": "Greeting" });
+    var move = h("button", { class: "aza-sw", type: "button", role: "switch", "aria-checked": String(x.animate), "aria-label": "Movement", onclick: function () { move.setAttribute("aria-checked", String(move.getAttribute("aria-checked") !== "true")); } });
+    var ok = h("button", { class: "aza-btn primary", type: "button", text: "Save", onclick: async function () {
+      err.textContent = "";
+      var body = dates();
+      body.greeting = hello.value; body.animate = move.getAttribute("aria-checked") === "true";
+      try { await saveHoliday(x, body, ok); close(); } catch (e) { err.textContent = e.message; }
+    } });
+    var close = modal(x.emoji + " " + x.name, [
+      when,
+      h("div", null, [label("Greeting", "Leave empty for none"), hello, h("div", { class: "aza-hint", text: "Pops up in the corner once a day per visitor, then goes away." })]),
+      h("div", { class: "aza-check" }, [h("div", null, [h("b", { text: "Movement" }), h("small", { text: "Snow, leaves, fireworks. Off leaves just the garland under the navbar." })]), move]),
+      err,
+    ], [h("button", { class: "aza-btn ghost", type: "button", text: "Cancel", onclick: function () { close(); } }), ok]);
   }
 
   async function boot(el) {
@@ -353,6 +473,8 @@
     ]));
     el.appendChild(h("div", { class: "aza-tools" }, [h("h2", { text: "Features" }), h("button", { class: "aza-btn primary", type: "button", text: "+ Add feature", onclick: function () { editor(null); } })]));
     el.appendChild(listEl);
+    holEl = h("section", { class: "aza-hol" });
+    el.appendChild(holEl);
     el.appendChild(h("div", { class: "aza-help" }, [
       h("h3", { text: "Putting something new under a switch" }),
       h("ol", null, [
