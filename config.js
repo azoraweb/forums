@@ -119,6 +119,11 @@ module.exports = {
   // The dashboard page the new layout runs on.
   DASH_PAGE: "/app/dash",
 
+  // ---- SIDEBAR NAVIGATION ----------------------------------------------------
+  // Pages that keep the Webflow navbar even when the sidebar is on (a video
+  // call needs the whole screen).
+  NAV_SKIP_PAGES: ["/app/meet"],
+
   // ---- HOLIDAY STYLES --------------------------------------------------------
   // Turned on/off (and re-dated) in the admin panel. All of them start off.
   //   start / end      first and last day, "MM-DD", every year
@@ -186,6 +191,7 @@ module.exports = {
     { key: "inbox", name: "Inbox", description: "The inbox button in the navbar (hidden from members while in dev mode).", paths: [], selectors: [], since: 5 },
     { key: "event-list", name: "Events", description: "Community events: the dashboard tab, banner events, and events on group, church and business pages.", paths: [], selectors: [], since: 8 },
     { key: "new-dash", name: "New dashboard layout", description: "Dev mode: only admins and developers get the new layout, everyone else keeps the old one. Live: everyone gets the new layout.", paths: [], selectors: [], since: 8, mode: "dev" },
+    { key: "site-nav", name: "Sidebar navigation", description: "Live: every page gets the sidebar and the Webflow navbar is hidden. Dev mode: only admins and developers get the sidebar. Off: everyone has the Webflow navbar.", paths: [], selectors: [], since: 9, mode: "dev" },
   ],
 
   // Forums created the very first time the database is set up.

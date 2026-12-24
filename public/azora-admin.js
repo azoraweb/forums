@@ -69,6 +69,7 @@
 .aza-seg.live .knob { background:rgba(56,211,159,.16); box-shadow:inset 0 0 0 1px rgba(56,211,159,.45); }
 .aza-seg.dev .knob { transform:translateX(100%); background:rgba(255,191,71,.16); box-shadow:inset 0 0 0 1px rgba(255,191,71,.5); }
 .aza-seg.live button.l { color:#6ff0c0; } .aza-seg.dev button.d { color:#ffd27a; }
+.aza-seg.three .knob { width:calc((100% - 8px) / 3); } .aza-seg.three button { flex:1; min-width:84px; white-space:nowrap; justify-content:center; } .aza-seg.off .knob { transform:translateX(200%); background:rgba(255,255,255,.08); box-shadow:inset 0 0 0 1px rgba(255,255,255,.25); } .aza-seg.off button.o { color:#fff; }
 .aza-seg.busy { opacity:.6; pointer-events:none; }
 .aza-hol { margin-top:36px; scroll-margin-top:130px; }
 .aza-hol .aza-tools { margin-bottom:4px; }
@@ -228,7 +229,7 @@ select.aza-input { appearance:auto; color-scheme:dark; color:var(--text); paddin
   function drawSummary() {
     clear(sumEl);
     var live = S.features.filter(function (f) { return f.mode === "live"; }).length;
-    var dev = S.features.length - live;
+    var dev = S.features.filter(function (f) { return f.mode === "dev"; }).length;
     sumEl.appendChild(h("span", { class: "aza-pill" }, [h("i", { style: "background:var(--green);box-shadow:0 0 8px var(--green)" }), h("b", { text: String(live) }), " live"]));
     sumEl.appendChild(h("span", { class: "aza-pill" }, [h("i", { style: "background:var(--amber);box-shadow:0 0 8px var(--amber)" }), h("b", { text: String(dev) }), " in dev mode"]));
     var on = S.holidays.filter(function (x) { return x.on; }), showing = on.filter(function (x) { return x.showing; })[0];
@@ -244,10 +245,11 @@ select.aza-input { appearance:auto; color-scheme:dark; color:var(--text); paddin
   }
 
   function featureCard(f) {
-    var seg = h("div", { class: "aza-seg " + f.mode, role: "radiogroup", "aria-label": f.name + " mode" }, [
+    var seg = h("div", { class: "aza-seg " + f.mode + (f.key === "site-nav" ? " three" : ""), role: "radiogroup", "aria-label": f.name + " mode" }, [
       h("span", { class: "knob" }),
       h("button", { class: "l", type: "button", role: "radio", "aria-checked": String(f.mode === "live"), onclick: function () { setMode(f, "live", seg); } }, [h("i"), "Live"]),
       h("button", { class: "d", type: "button", role: "radio", "aria-checked": String(f.mode === "dev"), onclick: function () { setMode(f, "dev", seg); } }, [h("i"), "Dev mode"]),
+      f.key === "site-nav" ? h("button", { class: "o", type: "button", role: "radio", "aria-checked": String(f.mode === "off"), onclick: function () { setMode(f, "off", seg); } }, [h("i"), "Off"]) : null,
     ]);
     var where = h("div", { class: "aza-where" });
     (f.paths || []).forEach(function (p) { where.appendChild(h("span", { class: "aza-chip pg", text: p, title: "Page" })); });
@@ -278,12 +280,13 @@ select.aza-input { appearance:auto; color-scheme:dark; color:var(--text); paddin
     if (f.mode === mode) return;
     var before = f.mode;
     f.mode = mode;
-    seg.className = "aza-seg " + mode + " busy";
+    seg.className = "aza-seg " + mode + (f.key === "site-nav" ? " three" : "") + " busy";
     seg.closest(".aza-feat").classList.toggle("dev", mode === "dev");
     try {
       var r = await api("/api/features?key=" + encodeURIComponent(f.key), { method: "PATCH", body: { mode: mode } });
       Object.assign(f, r.feature);
-      if (f.key === "new-dash") toast(mode === "dev" ? "Only admins and developers get the new dashboard now. Everyone else has the old one." : "✅ Everyone gets the new dashboard (within about 15 seconds).");
+      if (f.key === "site-nav") toast(mode === "off" ? "Sidebar is off. Everyone has the Webflow navbar (within about 15 seconds)." : mode === "dev" ? "Only admins and developers get the sidebar now. Everyone else has the Webflow navbar." : "Everyone gets the sidebar (within about 15 seconds).");
+      else if (f.key === "new-dash") toast(mode === "dev" ? "Only admins and developers get the new dashboard now. Everyone else has the old one." : "✅ Everyone gets the new dashboard (within about 15 seconds).");
       else toast(mode === "dev" ? "🚧 " + f.name + " is in dev mode. Members will see “Under construction” within about 15 seconds." : "✅ " + f.name + " is live for everyone (within about 15 seconds).");
     } catch (e) { f.mode = before; toast(e.message, true); }
     drawList(); drawSummary();

@@ -45,6 +45,7 @@ async function script(req, res) {
     dashPage: config.DASH_PAGE,
     eventHostPages: config.EVENT_HOST_PAGES,
     holidaySkip: config.HOLIDAY_SKIP_PAGES,
+    navSkip: config.NAV_SKIP_PAGES,
     plans: { admin: config.ADMIN_PLAN_ID, developer: config.DEVELOPER_PLAN_ID },
     defaultMessage: FT.DEFAULT_MESSAGE,
     adminPage: config.ADMIN_PAGE,
@@ -96,13 +97,13 @@ function cleanSelector(sel) {
   return sel;
 }
 
-function fields(b, { partial }) {
+function fields(b, { partial, key }) {
   const out = {};
   if (!partial || b.name !== undefined) out.name = F.text(b.name, 60, "Name", { required: true });
   if (b.description !== undefined) out.description = F.text(b.description, 300, "Description");
   if (b.message !== undefined) out.message = F.text(b.message, 300, "Message", { multiline: true });
   if (b.mode !== undefined) {
-    if (!FT.MODES.includes(b.mode)) throw new HttpError(400, "Mode must be live or dev.");
+    if (!FT.modeOk(key, b.mode)) throw new HttpError(400, "That switch can't be set to that.");
     out.mode = b.mode;
   }
   if (b.paths !== undefined) out.paths = list(b.paths, "pages", cleanPath);
@@ -116,7 +117,7 @@ async function create(req, res) {
   const b = req.body;
   const key = F.slugify(b.key || b.name, 40);
   if (!key) throw new HttpError(400, "Give the feature a key, like \"businesses\".");
-  const f = fields(b, { partial: false });
+  const f = fields(b, { partial: false, key });
   const max = await db.one(`SELECT coalesce(max(sort_order), 0) + 10 AS n FROM features`);
   const row = await db.one(
     `INSERT INTO features (key, name, description, mode, message, paths, selectors, sort_order, updated_by)
@@ -132,7 +133,7 @@ async function create(req, res) {
 async function edit(req, res) {
   const v = await requireAdmin(req, res);
   const key = String(req.query.key || "");
-  const f = fields(req.body, { partial: true });
+  const f = fields(req.body, { partial: true, key });
   const keys = Object.keys(f);
   if (!keys.length) throw new HttpError(400, "Nothing to change.");
   const sets = keys.map((k, i) => `${k} = $${i + 2}${k === "paths" || k === "selectors" ? "::jsonb" : ""}`).join(", ");
