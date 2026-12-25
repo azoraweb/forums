@@ -268,6 +268,10 @@ The cards start out as what the homepage showed before (`STARTER_SHOWCASE` in `c
 
 **Sidebar navigation** (`public/azora-nav.js`) replaces the Webflow navbar on every page. In the admin panel: **Live** gives it to everyone, **Dev mode** only to admins and developers, **Off** brings the Webflow navbar back for everyone. Nothing in Webflow changes, and links added to the navbar later show up in the sidebar by themselves. Pages in `NAV_SKIP_PAGES` (`config.js`) always keep the navbar.
 
+**Ctrl+B** (Cmd+B on a Mac) opens and closes the sidebar. On a phone, slide the inbox to the right to close it.
+
+**Home** shows each member's profile and numbers, and for business owners: page visits, followers, posts and listing status (`GET /api/follow?home=1`). Page visits are one number per business per day in `business_visits`: once a day per browser, not the owner's own, and nothing about who visited.
+
 **New dashboard layout** (`public/azora-dash.js`) sorts the widgets already on `/app/dash` into pages with a sidebar: Home, Events, Discover, My groups, My posts and Profile, then links to the rest of Azora. It hides the old layout around them. The sidebar collapses to icons on a computer. On a phone it's a drawer: swipe right to open, left to close. Forums, Audios and Updates disappear for members while they're in dev mode; Team links only show to the team and admins. A page that decides for itself who may see it (`GUARDED_PAGE` in `azora-nav.js`) is listed only after its own server says yes. In **Dev mode** only admins and developers get it. **Live** gives it to everyone. `/app/dash?classic` shows the old layout once. Nothing in Webflow has to change; keep the old widgets on the page, because the new layout uses them.
 
 Show events elsewhere with an Embed: `<div data-azora-events="list"></div>` (or `banner`, or `next`) plus `<script src="https://forums-orpin.vercel.app/azora-events.js" defer></script>`.

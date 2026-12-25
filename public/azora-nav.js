@@ -177,6 +177,7 @@ html.aznav-on .w-nav { display:none !important; }
       side0.inert = small() && !side0.classList.contains("open");
       html.style.setProperty("--aznav-w", width() + "px");
       toggle.setAttribute("aria-label", small() ? "Close menu" : side0.classList.contains("rail") ? "Expand sidebar" : "Collapse sidebar");
+      toggle.title = small() ? "" : toggle.getAttribute("aria-label") + (/Mac/.test(navigator.platform) ? " (⌘B)" : " (Ctrl+B)");
       if (dash) dash.place();
       pin(); fit();
     }
@@ -234,7 +235,15 @@ html.aznav-on .w-nav { display:none !important; }
     addEventListener("resize", function () { place(); setTimeout(place, 60); });
     var t1 = 0; new ResizeObserver(function () { clearTimeout(t1); t1 = setTimeout(function () { pin(); fit(); }, 80); }).observe(doc.body);
     addEventListener("load", place); [300, 1200, 3500].forEach(function (ms) { setTimeout(place, ms); });
-    addEventListener("keydown", function (e) { if (e.key === "Escape" && side0.classList.contains("open")) drawer(false); });
+    addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && side0.classList.contains("open")) return drawer(false);
+      // Ctrl+B (Cmd+B on a Mac) opens and closes it. In a text editor that key still means bold.
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && !e.repeat && String(e.key).toLowerCase() === "b" && (O.site || dash)) {
+        if (e.defaultPrevented || e.composedPath().some(function (n) { return n.isContentEditable; })) return;
+        e.preventDefault();
+        small() ? drawer(!side0.classList.contains("open")) : rail(!side0.classList.contains("rail"), true);
+      }
+    });
 
     /* ---- swipe right to open, left to close. The drawer follows your finger. */
     var T = null;

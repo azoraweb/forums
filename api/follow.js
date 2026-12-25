@@ -2,7 +2,9 @@
 //   GET                       businesses the viewer follows (empty when logged out)
 //   GET  ?business=<itemId>   follower count for one business (+ whether the viewer follows it)
 //   GET  ?mine=1              business owners: who follows their business
+//   GET  ?home=1              the dashboard's Home: your numbers, and your business's if you own one
 //   POST { businessId, follow: true|false }
+//   POST ?visit=<slug>        counts one visit to a business page (no login, nothing about the visitor is kept)
 //
 // Follows live in the database. Copies are kept in step for Webflow/Memberstack:
 // the Business item's "Followers" number, the owner's "followers" custom field,
@@ -11,7 +13,7 @@
 
 const config = require("../config");
 const db = require("../lib/db");
-const { handler, HttpError, noStore } = require("../lib/http");
+const { handler, HttpError, noStore, originAllowed } = require("../lib/http");
 const { viewer, updateCustomFields } = require("../lib/auth");
 const { gate } = require("../lib/features");
 const B = require("../lib/business");
@@ -23,6 +25,8 @@ const isItemId = (s) => /^[a-f0-9]{24}$/i.test(String(s || ""));
 const pageUrl = (slug) => (slug ? config.BUSINESS_PAGE_PREFIX + slug : "");
 
 module.exports = handler(async (req, res) => {
+  if (req.method === "GET" && req.query.home) return home(req, res);
+  if (req.method === "POST" && req.query.visit) return visit(req, res);
   await gate(req, "businesses");
   if (req.method === "GET") {
     if (req.query.business) return one(req, res);
@@ -75,6 +79,58 @@ async function mine(req, res) {
     count: rows.length,
     followers: rows.map((r) => ({ name: r.member_name || "Azora member", avatar: r.member_avatar, since: iso(r.created_at) })),
   };
+}
+
+const TODAY = `(now() AT TIME ZONE '${config.EVENT_TIMEZONE}')::date`;
+
+async function home(req, res) {
+  noStore(res);
+  const v = await viewer(req);
+  const n = await db.one(
+    `SELECT (SELECT count(*) FROM follows WHERE member_id = $1)::int AS following,
+            (SELECT count(*) FROM threads WHERE author_id = $1 AND deleted_at IS NULL)::int AS threads,
+            (SELECT count(*) FROM replies WHERE author_id = $1 AND deleted_at IS NULL)::int AS replies`, [v.id]);
+  const me = { following: n.following, threads: n.threads, replies: n.replies };
+  try { return { me, business: await ownBusiness(req, v) }; }
+  catch (e) { console.warn("[home]", e.message); return { me, business: null, businessError: true }; } // Webflow didn't answer
+}
+
+async function ownBusiness(req, v) {
+  const id = v.ownBusinessId;
+  if (!isItemId(id)) return null;
+  try { await gate(req, "businesses"); } catch (e) { return null; } // Businesses is in dev mode
+  const biz = await B.getBusiness(id);
+  // The ID comes from a member field, so make sure the listing agrees it's theirs.
+  if (!biz || biz.archived || (biz.ownerId && biz.ownerId !== v.id)) return null;
+  const [f, recent, visits, first] = await Promise.all([
+    db.one(`SELECT count(*)::int AS n, count(*) FILTER (WHERE created_at > now() - interval '30 days')::int AS fresh FROM follows WHERE business_id = $1`, [id]),
+    db.q(`SELECT member_name, member_avatar, created_at FROM follows WHERE business_id = $1 ORDER BY created_at DESC LIMIT 4`, [id]),
+    db.q(`SELECT to_char(d, 'YYYY-MM-DD') AS day, coalesce(b.n, 0)::int AS n
+          FROM generate_series(${TODAY} - 59, ${TODAY}, interval '1 day') d LEFT JOIN business_visits b ON b.day = d::date AND b.business_id = $1 ORDER BY d`, [id]),
+    db.one(`SELECT to_char(min(day), 'YYYY-MM-DD') AS day FROM business_visits WHERE business_id = $1`, [id]),
+  ]);
+  const sum = (a) => a.reduce((t, x) => t + x.n, 0);
+  return {
+    id, name: biz.name, slug: biz.slug, logo: biz.logo, url: biz.live ? pageUrl(biz.slug) : "", live: biz.live,
+    followers: f.n, newFollowers: f.fresh,
+    recent: recent.map((r) => ({ name: r.member_name || "Azora member", avatar: r.member_avatar, since: iso(r.created_at) })),
+    visits: { days: visits.slice(30), total: sum(visits.slice(30)), before: sum(visits.slice(0, 30)), since: first.day },
+  };
+}
+
+// Reloading over and over shouldn't inflate the count. This is only held in memory.
+const seen = new Map();
+async function visit(req, res) {
+  noStore(res);
+  const slug = String(req.query.visit || "").toLowerCase();
+  if (!originAllowed(req.headers.origin) || !/^[a-z0-9][a-z0-9_-]{0,119}$/.test(slug)) throw new HttpError(400, "Not counted.");
+  const who = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() + "|" + slug;
+  if (Date.now() - (seen.get(who) || 0) < 1800000) return { ok: true };
+  if (seen.size > 5000) seen.clear();
+  seen.set(who, Date.now());
+  const id = await B.idForSlug(slug);
+  if (id) await db.q(`INSERT INTO business_visits (business_id, day, n) VALUES ($1, ${TODAY}, 1) ON CONFLICT (business_id, day) DO UPDATE SET n = business_visits.n + 1`, [id]);
+  return { ok: true };
 }
 
 function withTimeout(p, ms = 6000) {

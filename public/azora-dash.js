@@ -19,6 +19,7 @@
   window.AzoraDash = true;
   var doc = document, html = doc.documentElement;
   var BUSINESS_PLAN = "pln_business-5i1py0esb", ADMIN_PLAN = "pln_administrator-jz1ge0dzd", MEETINGS_PAGE = "/app/admin/meetings";
+  var SCRIPT = doc.currentScript, API = SCRIPT && SCRIPT.src ? new URL(SCRIPT.src).origin : "";
   function ready() { html.classList.remove("azdash-wait"); }
 
   var WIDGETS = {
@@ -45,6 +46,21 @@
 .azdash a:focus-visible, .azdash-menu:focus-visible { outline:2px solid #8b6cff; outline-offset:-2px; border-radius:8px; }
 .azdash-top { display:none; }
 .azdash-menu { all:unset; box-sizing:border-box; cursor:pointer; width:44px; height:44px; display:grid; place-items:center; border-radius:8px; color:#c4c8d4; }
+.azdash-me { border:1px solid rgba(255,255,255,.09); border-radius:14px; background:#0b0b12; padding:18px 20px; margin-bottom:16px; }
+.azdash-id { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+.azdash-id > i { flex:none; width:52px; height:52px; border-radius:50%; overflow:hidden; display:grid; place-items:center; background:#26263a; color:#fff; font-style:normal; font-weight:600; font-size:19px; } .azdash-id > i.sq { border-radius:12px; } .azdash-id img { width:100%; height:100%; object-fit:cover; display:block; }
+.azdash-id > div { flex:1; min-width:170px; } .azdash-id b { display:block; font-weight:650; font-size:17px; line-height:1.3; overflow-wrap:anywhere; } .azdash-id p { margin:2px 0 0; padding:0; color:#a3a9ba; font-size:13.5px; line-height:1.45; overflow-wrap:anywhere; }
+.azdash .azdash-b { all:unset; box-sizing:border-box; cursor:pointer; display:inline-flex; align-items:center; min-height:38px; padding:0 14px; border-radius:9px; border:1px solid rgba(255,255,255,.17); color:#f2f3f8; font-size:14px; font-weight:550; white-space:nowrap; } .azdash .azdash-b:hover { border-color:#8b7bff; } .azdash .azdash-b:focus-visible { outline:2px solid #8b6cff; outline-offset:2px; } .azdash .azdash-b.p { background:#6f5cf0; border-color:#6f5cf0; color:#fff; }
+.azdash .azdash-id > .azdash-acts { flex:none; min-width:0; display:flex; gap:8px; flex-wrap:wrap; }
+.azdash-nums { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-top:16px; padding-top:16px; border-top:1px solid rgba(255,255,255,.08); } .azdash-nums.three { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.azdash .azdash-n { all:unset; display:block; box-sizing:border-box; color:inherit; min-width:0; } .azdash a.azdash-n, .azdash button.azdash-n { cursor:pointer; } .azdash a.azdash-n:hover strong, .azdash button.azdash-n:hover strong { color:#b9a6ff; } .azdash .azdash-n:focus-visible { outline:2px solid #8b6cff; outline-offset:4px; border-radius:6px; }
+.azdash-n span { display:block; font-size:13px; color:#a3a9ba; } .azdash-n strong { display:block; font-size:25px; font-weight:650; line-height:1.25; font-variant-numeric:tabular-nums; } .azdash-n em { display:block; font-style:normal; font-size:12.5px; color:#8b91a4; line-height:1.4; } .azdash-n em.up { color:#3ddc97; }
+.azdash-tag { display:inline-block; margin-left:8px; padding:1px 8px; border-radius:6px; border:1px solid rgba(255,255,255,.2); color:#c9cdd9; font-size:12px; font-weight:600; line-height:18px; vertical-align:2px; } .azdash-tag.on { color:#3ddc97; border-color:rgba(61,220,151,.45); } .azdash-tag.wait { color:#ffc861; border-color:rgba(255,200,97,.45); }
+.azdash-more { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:28px; margin-top:18px; padding-top:16px; border-top:1px solid rgba(255,255,255,.08); } .azdash-more h3 { margin:0 0 10px; padding:0; font:inherit; font-size:13.5px; font-weight:600; color:#c9cdd9; text-transform:none; letter-spacing:normal; } .azdash-more h3 small { font-weight:400; font-size:13px; color:#8b91a4; margin-left:8px; }
+.azdash-bars { display:flex; align-items:flex-end; gap:2px; height:84px; border-bottom:1px solid rgba(255,255,255,.12); } .azdash-bars u { flex:1; height:100%; display:flex; align-items:flex-end; text-decoration:none; } .azdash-bars u::before { content:""; display:block; width:100%; height:var(--h); background:#7a6cf0; border-radius:3px 3px 0 0; } .azdash-bars u:last-child::before { background:#a99eff; } .azdash-bars u:hover::before { background:#c9c2ff; }
+.azdash-ax { display:flex; justify-content:space-between; font-size:12px; color:#8b91a4; margin-top:5px; }
+.azdash-fol { display:flex; align-items:center; gap:10px; padding:5px 0; font-size:14px; } .azdash-fol i { flex:none; width:26px; height:26px; border-radius:50%; overflow:hidden; display:grid; place-items:center; background:#26263a; font-style:normal; font-size:11.5px; font-weight:600; } .azdash-fol img { width:100%; height:100%; object-fit:cover; } .azdash-fol span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .azdash-fol small { color:#8b91a4; font-size:12.5px; white-space:nowrap; }
+@media (max-width:640px) { .azdash-me { padding:16px; } .azdash-nums:not(.three) { grid-template-columns:repeat(2,minmax(0,1fr)); } .azdash-more { grid-template-columns:minmax(0,1fr); gap:20px; } .azdash .azdash-id > .azdash-acts { width:100%; } }
 .azdash-home { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:32px; align-items:start; }
 .azdash-side { display:flex; flex-direction:column; gap:30px; padding-top:5px; }
 .azdash h2.azdash-h { margin:0 0 14px; padding:0; font:inherit; font-size:17px; font-weight:700; line-height:1.3; text-transform:none; letter-spacing:normal; color:inherit; }
@@ -121,6 +137,8 @@
 
     var homeGroups = el("div"), allGroups = el("div");
     var side = el("div", { class: "azdash-side" }, [found.upcoming, homeGroups]);
+    var meBox = el("div"), bizBox = el("div");
+    pane.home.appendChild(meBox); pane.home.appendChild(bizBox);
     pane.home.appendChild(el("div", { class: "azdash-home" }, [el("div", { "data-azora-events": "next", "data-limit": "4", "data-skip-banner": true }), side]));
     pane.events.appendChild(el("div", { "data-azora-events": "list" }));
     pane.discover.appendChild(found.directory);
@@ -205,6 +223,94 @@
     if (window.AzoraEvents) [].forEach.call(shell.querySelectorAll("[data-azora-events]"), window.AzoraEvents.mount);
 
     /* ---- who's here */
+    /* ---- Home: who you are, and how your business is doing */
+    var nums = {};
+    function pic(src, name, sq) {
+      var i = el("i", { class: sq ? "sq" : null, "aria-hidden": "true", text: (String(name || "A").trim().charAt(0) || "A").toUpperCase() });
+      if (/^https:/.test(src || "")) { var im = el("img", { src: src, alt: "" }); im.onload = function () { i.textContent = ""; i.appendChild(im); }; }
+      return i;
+    }
+    function num(label, value, note, to, up) {
+      var v = el("strong", { text: value });
+      var n = el(typeof to === "string" ? "a" : to ? "button" : "div", { class: "azdash-n", href: typeof to === "string" ? to : null, type: typeof to === "function" ? "button" : null, onclick: typeof to === "function" ? to : null }, [el("span", { text: label }), v, note ? el("em", { class: up ? "up" : null, text: note }) : null]);
+      n.value0 = v; return n;
+    }
+    function day(s, opt) { return new Date(String(s).length === 10 ? s + "T12:00:00" : s).toLocaleDateString("en-US", opt || { month: "short", day: "numeric" }); }
+    function ago(s) { var d = Math.floor((Date.now() - new Date(s)) / 864e5); return d < 1 ? "today" : d === 1 ? "yesterday" : d < 30 ? d + " days ago" : day(s); }
+    function fmt(n) { return Number(n || 0).toLocaleString("en-US"); }
+
+    async function homeCards(m, name, has) {
+      var cf = m.customFields || {}, full = String(cf.name || name || "Your profile").trim(), joined = m.createdAt && new Date(m.createdAt);
+      var miss = [!m.profileImage && "a photo", !cf.bio && "a short bio"].filter(Boolean);
+      var edit = function () { window.AzoraAccount && window.AzoraAccount.openEditor ? window.AzoraAccount.openEditor("profile") : go("profile", true); };
+      var row = el("div", { class: "azdash-nums three" });
+      function put(k, label, value, to) { var n = num(label, value, "", to); nums[k] = n.value0; row.appendChild(n); }
+      put("groups", "Groups", "–", function () { go("groups", true); }); put("following", "Following", "–", function () { go("profile", true); }); put("forum", "Forum posts", "–", "/forums");
+      meBox.appendChild(el("div", { class: "azdash-me" }, [
+        el("div", { class: "azdash-id" }, [pic(m.profileImage, full), el("div", null, [
+          el("b", { text: full }),
+          el("p", { text: [m.auth && m.auth.email, joined && !isNaN(joined) ? "Member since " + joined.toLocaleDateString("en-US", { month: "long", year: "numeric" }) : ""].filter(Boolean).join(" · ") }),
+          cf.bio ? el("p", { text: String(cf.bio).slice(0, 180) }) : null,
+          miss.length ? el("p", { text: "Add " + miss.join(" and ") + " so people know who you are." }) : null]),
+          el("div", { class: "azdash-acts" }, el("button", { class: "azdash-b", type: "button", text: "Edit profile", onclick: edit }))]),
+        row]));
+
+      var hasBiz = String(cf["business-id"] || "").trim() || has(BUSINESS_PLAN), d;
+      var token = await window.$memberstackDom.getMemberCookie(), H = { headers: { Authorization: "Bearer " + token } };
+      try {
+        d = await fetch(API + "/api/follow?home=1", H).then(function (x) { if (!x.ok) throw new Error("home " + x.status); return x.json(); });
+      } catch (e) {
+        console.warn("[azora-dash] stats didn't load", e);
+      }
+      if (hasBiz && (!d || d.businessError)) bizBox.appendChild(el("p", { class: "azdash-none", style: "margin-bottom:26px", text: "Your business stats couldn't load. Refresh to try again." }));
+      if (!d) return;
+      nums.following.textContent = fmt(d.me.following); nums.forum.textContent = fmt(d.me.threads + d.me.replies);
+      if (d.business) business(d.business, has, H);
+    }
+
+    function business(b, has, H) {
+      try { localStorage.setItem("azora_my_biz", b.slug); } catch (e) {} // your own visits don't count
+      var pending = has("pln_business-registration-pending-8216101z6"), yes = has("pln_business-approved-m41qi0ern") || has("pln_business-scholarship-applied-4016201mr"), active = has(BUSINESS_PLAN);
+      var tag = b.live ? ["Live", "on"] : yes && !active ? ["Approved", "wait"] : pending ? ["In review", "wait"] : ["Not published", ""];
+      var line = b.live ? "Your business page is public." : yes && !active ? "You're approved. Activate your business to go live." : pending ? "We're reviewing your registration. You'll hear from us in your inbox." : "Your page isn't public yet.";
+      var head = el("div", { class: "azdash-id" }, [pic(b.logo, b.name, true), el("div", null, [el("b", null, [b.name || "Your business", el("span", { class: "azdash-tag " + tag[1], text: tag[0] })]), el("p", { text: line })]),
+        el("div", { class: "azdash-acts" }, [
+          b.url ? el("a", { class: "azdash-b", href: b.url, text: "View page" }) : null,
+          b.live && !noPosts ? el("button", { class: "azdash-b p", type: "button", text: "New post", onclick: function () { go("posts", true); } }) : null,
+          !b.live && yes && !active ? el("button", { class: "azdash-b p", type: "button", text: "Activate", onclick: function () { go("profile", true); } }) : null])]);
+      var card = el("div", { class: "azdash-me" }, head); card.style.marginBottom = "30px";
+      if (!b.live && !b.followers && !b.visits.total) { bizBox.appendChild(card); return; }
+
+      var v = b.visits, days = v.days, today = days[days.length - 1].n, max = Math.max.apply(null, days.map(function (x) { return x.n; }));
+      // Only compare with the 30 days before once we've been counting that long.
+      var full = v.since && (new Date(days[0].day) - new Date(v.since)) / 864e5 >= 30, pct = full && v.before ? Math.round((v.total - v.before) / v.before * 100) : null;
+      var posts = num("Posts", "–", "", noPosts ? null : function () { go("posts", true); });
+      card.appendChild(el("div", { class: "azdash-nums" }, [
+        num("Page visits, 30 days", fmt(v.total), pct !== null ? (pct > 0 ? "▲ " + pct + "%" : pct < 0 ? "▼ " + -pct + "%" : "Same") + " vs the 30 days before" : v.since ? "Counting since " + day(v.since) : "Counting starts now", null, pct > 0),
+        num("Visits today", fmt(today), ""),
+        num("Followers", fmt(b.followers), b.newFollowers ? "+" + fmt(b.newFollowers) + " in 30 days" : "None new in 30 days", null, b.newFollowers > 0),
+        posts]));
+      if (v.total || b.recent.length) {
+        var read = el("small"), bars = el("div", { class: "azdash-bars", role: "img", "aria-label": fmt(v.total) + " visits in the last 30 days" }, days.map(function (x) {
+          var u = el("u", { style: "--h:" + (max && x.n ? Math.max(4, x.n / max * 100) : 0) + "%" }), show = function () { read.textContent = day(x.day) + ": " + fmt(x.n) + (x.n === 1 ? " visit" : " visits"); };
+          u.addEventListener("pointerenter", show); u.addEventListener("click", show); return u;
+        }));
+        bars.addEventListener("pointerleave", function () { read.textContent = max ? "Best day: " + fmt(max) : ""; }); read.textContent = max ? "Best day: " + fmt(max) : "";
+        card.appendChild(el("div", { class: "azdash-more" }, [
+          el("div", null, [el("h3", null, ["Visits per day", read]), bars, el("div", { class: "azdash-ax" }, [el("span", { text: day(days[0].day) }), el("span", { text: "Today" })])]),
+          el("div", null, [el("h3", { text: "Newest followers" })].concat(b.recent.length ? b.recent.map(function (f) { return el("div", { class: "azdash-fol" }, [pic(f.avatar, f.name), el("span", { text: f.name }), el("small", { text: ago(f.since) })]); }) : el("p", { style: "margin:0;color:#8b91a4;font-size:14px", text: "No followers yet. Share your page to get your first." })))]));
+      }
+      bizBox.appendChild(card);
+
+      var src = doc.querySelector('script[src*="/azora-posts.js"]');
+      if (!src || noPosts) { posts.remove(); card.querySelector(".azdash-nums").classList.add("three"); return; }
+      fetch(new URL(src.src).origin + "/api/my-posts?business=" + encodeURIComponent(b.id), H).then(function (x) { if (!x.ok) throw new Error("posts " + x.status); return x.json(); }).then(function (p) {
+        posts.value0.textContent = fmt(p.posts.length);
+        var last = p.posts.map(function (x) { return x.createdOn; }).filter(Boolean).sort().pop();
+        posts.appendChild(el("em", { text: last ? "Last one " + ago(last) : "Post an update to reach your followers" }));
+      }).catch(function (e) { console.warn("[azora-dash]", e); });
+    }
+
     N.member.then(function (m) {
       if (!m) return;
       var cf = m.customFields || {}, name = String(cf["first-name"] || cf.name || "").trim().split(/\s+/)[0];
@@ -212,7 +318,9 @@
       function has(id) { return (m.planConnections || []).some(function (p) { return (p.planId === id || (p.plan && p.plan.id === id)) && /^(active|trialing|past_due)$/i.test(p.status || "active"); }); }
       manage.hidden = !has(ADMIN_PLAN);
       if (!has(BUSINESS_PLAN)) { noPosts = true; if (current === "posts") go("home"); }
+      homeCards(m, name, has);
       N.groups().then(function (g) {
+        if (nums.groups) nums.groups.textContent = g.length;
         [homeGroups, allGroups].forEach(function (box) {
           box.appendChild(el("h2", { class: "azdash-h", text: "My groups" }));
           if (!g.length) return box.appendChild(el("p", { class: "azdash-none" }, ["You're not in a group yet. ", el("button", { type: "button", text: "Find one", onclick: function () { doc.dispatchEvent(new CustomEvent("azora:directory", { detail: { tab: "groups" } })); } })]));

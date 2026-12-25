@@ -45,6 +45,7 @@
 .azi-panel { position:absolute; top:0; right:0; bottom:0; width:min(560px, 50vw); min-width:min(420px, 100vw); background:#08080d; border-left:1px solid var(--line2);
   box-shadow:-30px 0 80px -20px rgba(84,104,255,.35); display:flex; flex-direction:column; transform:translateX(100%); transition:transform .32s cubic-bezier(.2,.8,.2,1); }
 .azi.open .azi-panel { transform:none; }
+.azi.drag .azi-panel, .azi.drag .azi-shade { transition:none; } .azi { touch-action:pan-y; }
 .azi-head { padding:20px 22px 14px; border-bottom:1px solid var(--line); background:radial-gradient(500px 140px at 0% 0%, rgba(124,77,255,.22), transparent 70%); }
 .azi-top { display:flex; align-items:center; justify-content:space-between; gap:10px; }
 .azi-head h2 { font-size:22px; font-weight:800; letter-spacing:-.02em; display:flex; align-items:center; gap:10px; }
@@ -196,7 +197,40 @@
     drawer = h("div", { class: "azi" }, [h("div", { class: "azi-shade", onclick: close }), panel]);
     drawer.style.display = "none";
     document.body.appendChild(drawer);
+    slideToClose(panel);
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && S.open) close(); });
+  }
+
+  // On a touch screen, slide the inbox to the right to close it. It follows your finger.
+  function slideToClose(panel) {
+    var T = null, shade = drawer.querySelector(".azi-shade");
+    function reset() { drawer.classList.remove("drag"); panel.style.transform = shade.style.opacity = ""; }
+    drawer.addEventListener("touchstart", function (e) {
+      T = null;
+      if (!S.open || e.touches.length !== 1 || e.target.closest("textarea, input, select")) return;
+      T = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: e.timeStamp, w: panel.offsetWidth, on: false, dx: 0 };
+    }, { passive: true });
+    drawer.addEventListener("touchmove", function (e) {
+      if (!T) return;
+      if (e.touches.length !== 1) { reset(); T = null; return; }
+      var dx = e.touches[0].clientX - T.x, dy = e.touches[0].clientY - T.y;
+      if (!T.on) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { T = null; return; } // scrolling the list
+        if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+        if (dx < 0) { T = null; return; }
+        T.on = true; drawer.classList.add("drag");
+      }
+      if (e.cancelable) e.preventDefault();
+      T.dx = Math.max(0, dx);
+      panel.style.transform = "translateX(" + T.dx + "px)"; shade.style.opacity = Math.max(0, 1 - T.dx / T.w);
+    }, { passive: false });
+    function end(e) {
+      if (!T || !T.on) { T = null; return; }
+      var shut = e.type === "touchend" && (T.dx > T.w * .35 || (T.dx > 30 && T.dx / Math.max(1, e.timeStamp - T.t) > .35));
+      T = null; panel.offsetWidth; reset();
+      if (shut) close();
+    }
+    drawer.addEventListener("touchend", end); drawer.addEventListener("touchcancel", end);
   }
 
   var prevOverflow = "";
