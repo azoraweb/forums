@@ -53,8 +53,9 @@
 .azdash .azdash-b { all:unset; box-sizing:border-box; cursor:pointer; display:inline-flex; align-items:center; min-height:38px; padding:0 14px; border-radius:9px; border:1px solid rgba(255,255,255,.17); color:#f2f3f8; font-size:14px; font-weight:550; white-space:nowrap; } .azdash .azdash-b:hover { border-color:#8b7bff; } .azdash .azdash-b:focus-visible { outline:2px solid #8b6cff; outline-offset:2px; } .azdash .azdash-b.p { background:#6f5cf0; border-color:#6f5cf0; color:#fff; }
 .azdash .azdash-id > .azdash-acts { flex:none; min-width:0; display:flex; gap:8px; flex-wrap:wrap; }
 .azdash-nums { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-top:16px; padding-top:16px; border-top:1px solid rgba(255,255,255,.08); } .azdash-nums.three { grid-template-columns:repeat(3,minmax(0,1fr)); }
-.azdash .azdash-n { all:unset; display:block; box-sizing:border-box; color:inherit; min-width:0; } .azdash a.azdash-n, .azdash button.azdash-n { cursor:pointer; } .azdash a.azdash-n:hover strong, .azdash button.azdash-n:hover strong { color:#b9a6ff; } .azdash .azdash-n:focus-visible { outline:2px solid #8b6cff; outline-offset:4px; border-radius:6px; }
+.azdash .azdash-n { all:unset; display:block; align-self:start; box-sizing:border-box; color:inherit; min-width:0; } .azdash a.azdash-n, .azdash button.azdash-n { cursor:pointer; } .azdash a.azdash-n:hover strong, .azdash button.azdash-n:hover strong { color:#b9a6ff; } .azdash .azdash-n:focus-visible { outline:2px solid #8b6cff; outline-offset:4px; border-radius:6px; }
 .azdash-n span { display:block; font-size:13px; color:#a3a9ba; } .azdash-n strong { display:block; font-size:25px; font-weight:650; line-height:1.25; font-variant-numeric:tabular-nums; } .azdash-n em { display:block; font-style:normal; font-size:12.5px; color:#8b91a4; line-height:1.4; } .azdash-n em.up { color:#3ddc97; }
+.azdash-ring { position:relative; flex:none; width:58px; height:58px; display:grid; place-items:center; } .azdash .azdash-id > .azdash-ring { flex:none; min-width:0; } .azdash-ring svg { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); } .azdash-ring strong { font-size:19px; font-weight:700; }
 .azdash-tag { display:inline-block; margin-left:8px; padding:1px 8px; border-radius:6px; border:1px solid rgba(255,255,255,.2); color:#c9cdd9; font-size:12px; font-weight:600; line-height:18px; vertical-align:2px; } .azdash-tag.on { color:#3ddc97; border-color:rgba(61,220,151,.45); } .azdash-tag.wait { color:#ffc861; border-color:rgba(255,200,97,.45); }
 .azdash-more { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:28px; margin-top:18px; padding-top:16px; border-top:1px solid rgba(255,255,255,.08); } .azdash-more h3 { margin:0 0 10px; padding:0; font:inherit; font-size:13.5px; font-weight:600; color:#c9cdd9; text-transform:none; letter-spacing:normal; } .azdash-more h3 small { font-weight:400; font-size:13px; color:#8b91a4; margin-left:8px; }
 .azdash-bars { display:flex; align-items:flex-end; gap:2px; height:84px; border-bottom:1px solid rgba(255,255,255,.12); } .azdash-bars u { flex:1; height:100%; display:flex; align-items:flex-end; text-decoration:none; } .azdash-bars u::before { content:""; display:block; width:100%; height:var(--h); background:#7a6cf0; border-radius:3px 3px 0 0; } .azdash-bars u:last-child::before { background:#a99eff; } .azdash-bars u:hover::before { background:#c9c2ff; }
@@ -137,8 +138,8 @@
 
     var homeGroups = el("div"), allGroups = el("div");
     var side = el("div", { class: "azdash-side" }, [found.upcoming, homeGroups]);
-    var meBox = el("div"), bizBox = el("div");
-    pane.home.appendChild(meBox); pane.home.appendChild(bizBox);
+    var meBox = el("div"), cardBox = el("div"), bizBox = el("div"), refreshCards = [];
+    pane.home.appendChild(meBox); pane.home.appendChild(cardBox); pane.home.appendChild(bizBox);
     pane.home.appendChild(el("div", { class: "azdash-home" }, [el("div", { "data-azora-events": "next", "data-limit": "4", "data-skip-banner": true }), side]));
     pane.events.appendChild(el("div", { "data-azora-events": "list" }));
     pane.discover.appendChild(found.directory);
@@ -181,6 +182,7 @@
     function go(k, byUser) {
       if (!pane[k] || (k === "posts" && noPosts)) k = "home";
       if (current === "discover") dirTab = location.hash; // come back to the same directory tab
+      if (k === "home" && current && current !== "home") refreshCards.forEach(function (f) { f(); });
       current = k;
       Object.keys(pane).forEach(function (x) { pane[x].hidden = x !== k; });
       N.current(k, LABEL[k]);
@@ -207,6 +209,12 @@
           var box = el("div", { "data-embedded": true }); box.setAttribute(p.attr, "");
           pane[p.id].appendChild(box); doc.head.appendChild(el("script", { src: api + p.script }));
         };
+        if (p.card) { // its own summary for Home. The page's server decides what's on it.
+          var box = el("div"); cardBox.appendChild(box);
+          var load = function () { summary(p, api, box); };
+          refreshCards.push(load); load();
+          doc.addEventListener("visibilitychange", function () { if (!doc.hidden && current === "home") load(); });
+        }
         if (first === "#" + p.id && current === "home") go(p.id);
       }
     });
@@ -238,6 +246,29 @@
     function day(s, opt) { return new Date(String(s).length === 10 ? s + "T12:00:00" : s).toLocaleDateString("en-US", opt || { month: "short", day: "numeric" }); }
     function ago(s) { var d = Math.floor((Date.now() - new Date(s)) / 864e5); return d < 1 ? "today" : d === 1 ? "yesterday" : d < 30 ? d + " days ago" : day(s); }
     function fmt(n) { return Number(n || 0).toLocaleString("en-US"); }
+
+    function ring(r) {
+      var s = "http://www.w3.org/2000/svg", C = 2 * Math.PI * 25, id = "azdash-rg", v = doc.createElementNS(s, "svg");
+      function mk(t, a, into) { var n = doc.createElementNS(s, t); for (var k in a) n.setAttribute(k, a[k]); return into.appendChild(n); }
+      v.setAttribute("viewBox", "0 0 58 58"); v.setAttribute("aria-hidden", "true");
+      var g = mk("linearGradient", { id: id }, mk("defs", {}, v)); mk("stop", { "stop-color": "#9a6bff" }, g); mk("stop", { offset: "1", "stop-color": "#2f8cff" }, g);
+      mk("circle", { cx: 29, cy: 29, r: 25, fill: "none", stroke: "rgba(140,140,160,.2)", "stroke-width": 5 }, v);
+      if (r.pct > 0) mk("circle", { cx: 29, cy: 29, r: 25, fill: "none", stroke: "url(#" + id + ")", "stroke-width": 5, "stroke-linecap": "round", "stroke-dasharray": r.pct / 100 * C + " " + C }, v);
+      return el("div", { class: "azdash-ring", role: "img", "aria-label": r.name }, [v, el("strong", { text: r.label })]);
+    }
+    async function summary(p, api, box) {
+      try {
+        var t = new Date(), today = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+        var token = await window.$memberstackDom.getMemberCookie();
+        var d = await fetch(api + p.card + "?today=" + today, { headers: { Authorization: "Bearer " + token }, cache: "no-store" }).then(function (x) { if (x.status === 401 || x.status === 403) return null; if (!x.ok) throw new Error(p.id + " card " + x.status); return x.json(); });
+        if (!d) return box.replaceChildren();
+        var open = function () { go(p.id, true); };
+        box.replaceChildren(el("div", { class: "azdash-me" }, [
+          el("div", { class: "azdash-id" }, [d.ring ? ring(d.ring) : null, el("div", null, [el("b", { text: d.title }), el("p", { text: (d.ring ? d.ring.name + " · " : "") + d.line })]),
+            el("div", { class: "azdash-acts" }, el("button", { class: "azdash-b", type: "button", text: d.action, onclick: open }))]),
+          d.stats.length ? el("div", { class: "azdash-nums" }, d.stats.map(function (s) { return num(s.label, s.value, s.note, open); })) : null]));
+      } catch (e) { console.warn("[azora-dash]", e); } // keep what was there
+    }
 
     async function homeCards(m, name, has) {
       var cf = m.customFields || {}, full = String(cf.name || name || "Your profile").trim(), joined = m.createdAt && new Date(m.createdAt);
