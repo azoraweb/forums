@@ -29,7 +29,7 @@
 .azside { position:fixed; left:0; top:0; bottom:0; width:264px; z-index:1900; display:flex; flex-direction:column; background:#0a0a0f; border-right:1px solid rgba(255,255,255,.08); color:#c9cdd9; font:14.5px/1.4 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif; letter-spacing:normal; text-transform:none; text-align:left; }
 html { overscroll-behavior-x:none; } .azside:focus { outline:none; }
 .azside [hidden] { display:none !important; }
-.azside-h { display:flex; align-items:center; justify-content:space-between; padding:12px 10px 8px 20px; flex:none; }
+.azside-h { display:flex; align-items:center; justify-content:space-between; padding:12px 10px 10px 15px; flex:none; }
 .azside-h b { font-weight:650; font-size:17px; color:#fff; }
 .azside-h button { all:unset; box-sizing:border-box; cursor:pointer; width:38px; height:38px; display:grid; place-items:center; border-radius:8px; color:#9298ab; }
 .azside-h button:hover { background:rgba(255,255,255,.07); color:#fff; }
@@ -62,7 +62,7 @@ html { overscroll-behavior-x:none; } .azside:focus { outline:none; }
 .azside.guest .in, .azside:not(.guest) .out { display:none !important; }
 .azside-me .azside-cta { justify-content:center; background:#6f5cf0; color:#fff; font-weight:600; min-height:40px; margin-bottom:4px; } .azside-me .azside-cta:hover { background:#7f6dfa; } .azside-me .azside-cta span { flex:none; }
 .azside-me .azside-alt { justify-content:center; min-height:38px; } .azside-me .azside-alt span { flex:none; } .azside-me .out svg { display:none; }
-@media (min-width:900px) { .azside.rail .azside-h a { display:none; } .azside.rail .azside-me .out svg { display:block; } .azside.rail .azside-me .out { justify-content:center; padding:6px; } .azside.rail .azside-alt { display:none; } }
+@media (min-width:900px) { .azside.rail .azside-h { flex-direction:column; gap:6px; } .azside.rail .azside-h a { gap:0; } .azside.rail .azside-me .out svg { display:block; } .azside.rail .azside-me .out { justify-content:center; padding:6px; } .azside.rail .azside-alt { display:none; } }
 .aznav-top { display:none; }
 html.aznav-on .w-nav { display:none !important; }
 @media (min-width:900px) {
@@ -74,6 +74,7 @@ html.aznav-on .w-nav { display:none !important; }
   html.aznav-on body { padding-top:54px !important; } html.aznav-on .azh-g { margin-top:54px; } html.aznav-on { scroll-padding-top:54px; }
   .aznav-top { position:fixed; left:0; right:0; top:0; height:54px; z-index:1900; box-sizing:border-box; display:flex; align-items:center; gap:4px; padding:0 8px; background:#07070b; border-bottom:1px solid rgba(255,255,255,.08); color:#f2f3f8; font:600 16px/1.2 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif; letter-spacing:normal; text-transform:none; }
   .aznav-top button { all:unset; box-sizing:border-box; cursor:pointer; width:44px; height:44px; display:grid; place-items:center; border-radius:8px; color:#c9cdd9; position:relative; } .aznav-top button:focus-visible { outline:2px solid #8b6cff; outline-offset:-2px; }
+  .aznav-top a { display:grid; place-items:center; width:38px; height:44px; margin-right:4px; border-radius:8px; }
   .aznav-top b { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; } .aznav-top em { position:absolute; top:4px; right:2px; min-width:17px; padding:0 4px; box-sizing:border-box; border-radius:9px; background:#6f5cf0; color:#fff; font:600 11px/17px -apple-system,"Segoe UI",sans-serif; text-align:center; } .aznav-top [hidden] { display:none; }
 }
 `;
@@ -100,12 +101,18 @@ html.aznav-on .w-nav { display:none !important; }
     [["width", 19], ["height", 19], ["viewBox", "0 0 24 24"], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", 1.7], ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["aria-hidden", "true"]].forEach(function (a) { s.setAttribute(a[0], a[1]); });
     p.setAttribute("d", ICONS[k] || ICONS.dot); s.appendChild(p); return s;
   }
-  function logo() { // the network mark: a center linked to eight around it
-    var n = "http://www.w3.org/2000/svg", s = doc.createElementNS(n, "svg"), d = "";
-    s.setAttribute("width", 24); s.setAttribute("height", 24); s.setAttribute("viewBox", "0 0 48 48"); s.setAttribute("aria-hidden", "true");
-    function ring(x, y) { return "M" + (x - 4.2).toFixed(1) + " " + y.toFixed(1) + "a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0"; }
-    for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4, c = Math.cos(a), q = Math.sin(a); d += ring(24 + c * 18.500, 24 + q * 18.500) + "M" + (24 + c * 4.2).toFixed(1) + " " + (24 + q * 4.2).toFixed(1) + "L" + (24 + c * 14.300).toFixed(1) + " " + (24 + q * 14.300).toFixed(1); }
-    var p = doc.createElementNS(n, "path"); p.setAttribute("d", d + ring(24, 24)); p.setAttribute("fill", "none"); p.setAttribute("stroke", "#8b7bff"); p.setAttribute("stroke-width", "2"); s.appendChild(p); return s;
+  // The Azora logo, traced from the original file (1932 units wide). The rings are
+  // drawn heavier so they hold up at icon size, and the links are light because
+  // the original's near-black ones can't be seen on the dark sidebar.
+  var logos = 0;
+  function logo(size) {
+    var n = "http://www.w3.org/2000/svg", id = "azlogo" + (++logos), far = 772, near = 546, spots = [[0, 0], [0, -far], [near, -near], [far, 0], [near, near], [0, far], [-near, near], [-far, 0], [-near, -near]];
+    function mk(tag, a, kids) { var e = doc.createElementNS(n, tag); for (var k in a) e.setAttribute(k, a[k]); (kids || []).forEach(function (c) { e.appendChild(c); }); return e; }
+    var links = spots.slice(1).map(function (q) { var d = Math.hypot(q[0], q[1]), x = q[0] / d, y = q[1] / d; return "M" + (966 + x * 194).toFixed(0) + " " + (966 + y * 194).toFixed(0) + "L" + (966 + x * (d - 194)).toFixed(0) + " " + (966 + y * (d - 194)).toFixed(0); }).join("");
+    return mk("svg", { width: size, height: size, viewBox: "0 0 1932 1932", "aria-hidden": "true" }, [
+      mk("defs", {}, [mk("linearGradient", { id: id, x1: ".15", y1: ".15", x2: ".85", y2: ".85" }, [mk("stop", { "stop-color": "#7a48ea" }), mk("stop", { offset: "1", "stop-color": "#1f7cff" })])]),
+      mk("path", { d: links, stroke: "#d5d8e2", "stroke-width": 52 })
+    ].concat(spots.map(function (q) { return mk("circle", { cx: 966 + q[0], cy: 966 + q[1], r: 161, fill: "none", stroke: "url(#" + id + ")", "stroke-width": 66 }); })));
   }
   function member() {
     return new Promise(function (resolve) {
@@ -158,7 +165,7 @@ html.aznav-on .w-nav { display:none !important; }
     var avatar = el("i", { "aria-hidden": "true" }), meName = el("span", { text: "Profile" }), me = page("profile", "Profile", "#profile");
     me.replaceChildren(avatar, meName);
     var toggle = el("button", { type: "button", onclick: function () { small() ? drawer(false) : rail(!side0.classList.contains("rail"), true); } }, svg("panel"));
-    var brand = el("a", { href: "/" }, [logo(), el("b", { text: "Azora" })]);
+    var brand = el("a", { href: "/", "aria-label": "Azora home" }, [logo(34), el("b", { text: "Azora" })]);
     var side0 = el("aside", { class: "azside" + (get("azora_nav_in") === "1" ? "" : " guest"), id: "azside", tabindex: "-1", "aria-label": "Azora menu" }, [
       el("div", { class: "azside-h" }, [brand, toggle]),
       el("nav", { "aria-label": "Azora" }, [mainNav, sideGroups, siteNav, teamNav]),
@@ -166,7 +173,8 @@ html.aznav-on .w-nav { display:none !important; }
     var dim = el("div", { class: "azside-dim", onclick: function () { drawer(false); } });
     var menuBtn = el("button", { type: "button", "aria-label": "Open menu", "aria-controls": "azside", "aria-expanded": "false", onclick: function () { drawer(true); } }, svg("menu"));
     var topName = el("b", { text: "Azora" }), topInbox = el("button", { type: "button", "aria-label": "Inbox", hidden: true, onclick: openInbox }, [svg("inbox"), el("em", { hidden: true })]);
-    var topBar = el("div", { class: "aznav-top" }, [menuBtn, topName, topInbox]);
+    var topLogo = el("a", { href: "/", "aria-label": "Azora home" }, logo(30));
+    var topBar = el("div", { class: "aznav-top" }, [menuBtn, topLogo, topName, topInbox]);
     doc.body.appendChild(dim); doc.body.appendChild(side0);
 
     /* ---- sizes. The page scrolls; the sidebar stays between any navbar and the footer edge. */
@@ -338,7 +346,7 @@ html.aznav-on .w-nav { display:none !important; }
 
     /* ---- who's here */
     who.then(function (m) {
-      side0.classList.toggle("guest", !m); set("azora_nav_in", m ? "1" : "0"); brand.href = m ? DASH : "/";
+      side0.classList.toggle("guest", !m); set("azora_nav_in", m ? "1" : "0"); brand.href = topLogo.href = m ? DASH : "/";
       if (!m) return;
       var cf = m.customFields || {}, name = String(cf["first-name"] || cf.name || "").trim().split(/\s+/)[0];
       function has(id) { return (m.planConnections || []).some(function (p) { return (p.planId === id || (p.plan && p.plan.id === id)) && /^(active|trialing|past_due)$/i.test(p.status || "active"); }); }
