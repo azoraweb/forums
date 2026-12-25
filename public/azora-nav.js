@@ -11,7 +11,8 @@
  */
 (function () {
   "use strict";
-  if (window.AzoraNav) return;
+  if (window.__aznavBoot) return; // a retry can deliver this file twice
+  window.__aznavBoot = true;
   var doc = document, html = doc.documentElement, O = window.__azoraNav || {};
   var DASH = O.dash || "/app/dash", ADMIN = O.admin || "/admin", MEETINGS_PAGE = "/app/admin/meetings";
   var BUSINESS_PLAN = "pln_business-5i1py0esb", ADMIN_PLAN = "pln_administrator-jz1ge0dzd", DEV_PLAN = "pln_developer-qk9e0ch7";
@@ -115,14 +116,21 @@ html.aznav-on .w-nav { display:none !important; }
     ].concat(spots.map(function (q) { return mk("circle", { cx: 966 + q[0], cy: 966 + q[1], r: 161, fill: "none", stroke: "url(#" + id + ")", "stroke-width": 66 }); })));
   }
   function member() {
+    // Resolves with the member, or null when Memberstack says nobody is logged in.
+    // If it doesn't answer, ask again: a stalled check isn't the same as logged out.
     return new Promise(function (resolve) {
-      var t0 = Date.now();
+      var t0 = Date.now(), asks = 0;
       (function poll() {
         var ms = window.$memberstackDom;
-        if (ms) return ms.getCurrentMember().then(function (r) { resolve((r && r.data) || null); }, function () { resolve(null); });
-        if (Date.now() - t0 > 6000) return resolve(null);
-        setTimeout(poll, 80);
+        if (ms) return ask(ms);
+        setTimeout(poll, Date.now() - t0 > 15000 ? 1000 : 80);
       })();
+      function ask(ms) {
+        var n = ++asks, answered = false;
+        function again() { if (!answered && n === asks && asks < 8) ask(ms); }
+        ms.getCurrentMember().then(function (r) { answered = true; resolve((r && r.data) || null); }, function () { setTimeout(again, 1000 * n); });
+        setTimeout(again, 3000 + 1500 * n);
+      }
     });
   }
   function norm(p) { p = String(p || "/").toLowerCase().split(/[?#]/)[0]; return p.length > 1 ? p.replace(/\/+$/, "") : "/"; }
@@ -210,7 +218,8 @@ html.aznav-on .w-nav { display:none !important; }
     // sidebar. Find those and fit them into the room next to it.
     var fitted = [];
     function fit() {
-      if (!O.site || small()) return;
+      // Before the page has moved over for the sidebar, every section looks stretched.
+      if (!O.site || small() || !html.classList.contains("aznav-on") || (parseFloat(getComputedStyle(doc.body).paddingLeft) || 0) < width() - 1) return;
       var side = width(), full = html.clientWidth, room = full - side;
       (function walk(n, depth) {
         [].forEach.call(n.children, function (c) {
@@ -242,6 +251,8 @@ html.aznav-on .w-nav { display:none !important; }
     addEventListener("scroll", pin, { passive: true });
     addEventListener("resize", function () { place(); setTimeout(place, 60); });
     var t1 = 0; new ResizeObserver(function () { clearTimeout(t1); t1 = setTimeout(function () { pin(); fit(); }, 80); }).observe(doc.body);
+    // Safari brings a page back from memory exactly as it was left, so tidy up.
+    addEventListener("pageshow", function (e) { if (e.persisted) { drawer(false); html.style.overflow = ""; place(); } });
     addEventListener("load", place); [300, 1200, 3500].forEach(function (ms) { setTimeout(place, ms); });
     addEventListener("keydown", function (e) {
       if (e.key === "Escape" && side0.classList.contains("open")) return drawer(false);
@@ -297,7 +308,7 @@ html.aznav-on .w-nav { display:none !important; }
     function links() {
       var F = window.AzoraFeatures;
       LINKS.forEach(function (l) { if (!(l[3] && F && F.blocked && F.blocked(l[3]))) siteNav.appendChild(row(l[0], l[1], l[2], l[4])); });
-      who.then(function () { setTimeout(extras, 600); });
+      who.then(function () { whenParsed(function () { setTimeout(extras, 600); }); });
     }
     // Anything else in the Webflow navbar that this visitor is allowed to see.
     function extras() {
@@ -311,7 +322,9 @@ html.aznav-on .w-nav { display:none !important; }
         listed[key] = 1; siteNav.appendChild(row("dot", name === name.toUpperCase() ? name.charAt(0) + name.slice(1).toLowerCase() : name, ours ? u.pathname + u.search + u.hash : u.href));
       });
     }
-    window.AzoraFeatures && window.AzoraFeatures.ready ? window.AzoraFeatures.ready.then(links) : links();
+    // Don't wait on the switches for more than a moment: with none in dev mode there's nothing to wait for.
+    var linked = false; function linkOnce() { if (!linked) { linked = true; links(); } }
+    if (window.AzoraFeatures && window.AzoraFeatures.ready && (window.AzoraFeatures.list || []).some(function (f) { return f.mode === "dev"; })) { window.AzoraFeatures.ready.then(linkOnce); setTimeout(linkOnce, 6000); } else linkOnce();
 
     /* ---- inbox: only when the navbar's inbox button is there, with the same count on it */
     var inbox = null;
@@ -322,8 +335,10 @@ html.aznav-on .w-nav { display:none !important; }
       var b = btn.querySelector(".azi-badge"), t = b ? b.textContent : "";
       [inbox.lastChild, topInbox.lastChild].forEach(function (n) { if (n.textContent !== t) n.textContent = t; n.hidden = !t; });
     }
-    [].forEach.call(doc.querySelectorAll("[data-azora-inbox]"), function (n) { new MutationObserver(syncInbox).observe(n, { childList: true, subtree: true }); });
-    syncInbox();
+    whenParsed(function () {
+      [].forEach.call(doc.querySelectorAll("[data-azora-inbox]"), function (n) { new MutationObserver(syncInbox).observe(n, { childList: true, subtree: true }); });
+      syncInbox(); place();
+    });
 
     /* ---- a page that decides for itself who may see it */
     async function guarded(token) {
@@ -364,7 +379,9 @@ html.aznav-on .w-nav { display:none !important; }
         sideGroups.appendChild(el("p", { class: "azside-t", text: "Go to group" }));
         g.slice(0, 6).forEach(function (x) { sideGroups.appendChild(row("dot", x.name, x.href)); });
       }).catch(function (e) { console.warn("[azora-nav]", e); });
-      Promise.resolve(window.$memberstackDom.getMemberCookie()).then(guarded).catch(function (e) { console.warn("[azora-nav]", e); });
+      (function private_(n) {
+        Promise.resolve(window.$memberstackDom.getMemberCookie()).then(guarded).catch(function (e) { console.warn("[azora-nav]", e); if (n < 3) setTimeout(function () { private_(n + 1); }, 2500 * (n + 1)); });
+      })(0);
     });
 
     /* ---- on every page, or just the dashboard */
@@ -393,6 +410,8 @@ html.aznav-on .w-nav { display:none !important; }
     side0.classList.toggle("rail", saved === null ? innerWidth < 1200 : saved === "1");
     if (O.site) goSite(); else place();
   }
+  function whenParsed(fn) { if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", fn); else fn(); }
   function safe() { try { start(); } catch (e) { console.error("[azora-nav]", e); html.classList.remove("aznav-wait", "aznav-on"); } }
-  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", safe); else safe();
+  // Start as soon as there's a page to put it in, not after every other script has finished.
+  (function begin() { if (doc.body) safe(); else setTimeout(begin, 20); })();
 })();

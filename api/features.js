@@ -27,11 +27,13 @@ module.exports = handler(async (req, res) => {
 
 // GET /azora-features.js -> /api/features?script=1 (vercel.json rewrite)
 // The site-wide script with the current switches baked in.
+let lastSwitches = []; // what this instance last read, in case the database doesn't answer
 async function script(req, res) {
-  let features = [];
+  let features = lastSwitches;
   let ok = true;
   try {
     features = (await FT.list()).map((f) => ({ key: f.key, name: f.name, mode: f.mode, message: f.message, paths: f.paths, selectors: f.selectors }));
+    lastSwitches = features;
   } catch (e) {
     ok = false; // database unreachable: everything stays visible (fail open)
     console.error("[features] couldn't load switches", e);
@@ -53,7 +55,7 @@ async function script(req, res) {
   res.statusCode = 200;
   res.setHeader("Content-Type", "application/javascript; charset=utf-8");
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Cache-Control", ok ? "public, max-age=0, s-maxage=15, stale-while-revalidate=300" : "no-store");
+  res.setHeader("Cache-Control", ok ? "public, max-age=0, s-maxage=15, stale-while-revalidate=86400, stale-if-error=86400" : "no-store");
   res.end(`/* Azora feature switches */\n(${client.toString()})(${JSON.stringify(data).replace(/</g, "\\u003c")});\n`);
 }
 

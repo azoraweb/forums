@@ -337,6 +337,11 @@
     });
   }
 
-  function safe() { try { start(); } catch (e) { console.error("[azora-dash]", e); ready(); } }
+  // The sidebar may still be on its way on a slow connection. The old layout shows
+  // meanwhile, and this takes over when it arrives.
+  var waited = Date.now();
+  function safe() {
+    if (!window.AzoraNav && Date.now() - waited < 25000) return void setTimeout(safe, 60);
+    try { start(); } catch (e) { console.error("[azora-dash]", e); ready(); } }
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", safe); else safe();
 })();
